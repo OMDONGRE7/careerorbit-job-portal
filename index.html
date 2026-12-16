@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerOrbit — Luxury Executive Job Portal & ATS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#07080A',
+            surface: '#0E1116',
+            elevated: '#141820',
+            emerald: {
+              400: '#34D399',
+              500: '#10B981',
+              600: '#059669',
+            },
+            amber: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            },
+            crimson: {
+              400: '#FB7185',
+              500: '#F43F5E',
+              600: '#E11D48',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #07080A;
+      --bg-surface: #0E1116;
+      --bg-elevated: #141820;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(16, 185, 129, 0.35);
+      --spring: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Subtle Architectural Dot-Grid Texture */
+    .dot-grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #07080A;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 15%, #000 35%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Atmospheric Hero Skyline Backdrop */
+    .hero-architecture {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(7, 8, 10, 0.72) 0%, rgba(14, 17, 22, 0.90) 65%, rgba(14, 17, 22, 0.98) 100%),
+        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80');
+      background-size: cover;
+      background-position: center 35%;
+    }
+
+    /* Luxury Surface & Mouse-Tracking Radial Spotlight */
+    .spotlight-card {
+      position: relative;
+      background: #0E1116;
+      border: 1px solid var(--border-hairline);
+      transition: transform 0.35s var(--spring), border-color 0.3s ease, box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        520px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+        rgba(16, 185, 129, 0.10),
+        transparent 45%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    .spotlight-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    .spotlight-card-lift:hover {
+      transform: translateY(-3px);
+    }
+
+    .spotlight-card > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hairline Surface without spotlight */
+    .obsidian-panel {
+      background: #0E1116;
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Sliding Nav Indicator */
+    #nav-indicator {
+      transition: transform 0.38s var(--spring), width 0.38s var(--spring), opacity 0.25s ease;
+    }
+
+    /* Staggered Entrance Animations */
+    @keyframes staggerFadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .stagger-in {
+      opacity: 0;
+      animation: staggerFadeUp 0.55s var(--spring) forwards;
+    }
+
+    /* Spring Modal Animation */
+    @keyframes modalSpringIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.94) translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-spring {
+      animation: modalSpringIn 0.38s var(--spring) forwards;
+    }
+
+    /* Bookmark Bounce Micro-interaction */
+    @keyframes bookmarkPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.32); }
+      70% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    .bookmark-pop {
+      animation: bookmarkPop 0.4s var(--spring);
+    }
+
+    /* Toast Slide In */
+    @keyframes toastSlide {
+      0% { opacity: 0; transform: translateX(32px) scale(0.96); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .toast-in {
+      animation: toastSlide 0.38s var(--spring) forwards;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      background: #1C222D;
+      height: 5px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #10B981;
+      height: 15px;
+      width: 15px;
+      border-radius: 50%;
+      border: 2px solid #07080A;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      transition: transform 0.2s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07080A; }
+    ::-webkit-scrollbar-thumb { background: #1F2530; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10B981; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/25 selection:text-emerald-200">
+
+  <!-- Subtle Architectural Dot Grid -->
+  <div class="dot-grid-bg"></div>
+
+  <!-- Top Glassmorphic Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-[#07080A]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+      <!-- Brand Identity -->
+      <div onclick="switchView('jobs')" class="flex items-center gap-3 cursor-pointer group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-[#141820] border border-white/10 flex items-center justify-center group-hover:border-emerald-500/50 transition-colors">
+          <i class="fa-solid fa-compass text-emerald-400 text-base group-hover:rotate-45 transition-transform duration-500"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-base tracking-tight text-white">Career<span class="text-emerald-400">Orbit</span></span>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">Live</span>
+          </div>
+          <p class="text-[10px] font-mono text-slate-500 hidden sm:block">job_portal_system</p>
+        </div>
+      </div>
+
+      <!-- Desktop Sliding Tab Switcher -->
+      <nav id="desktop-nav" class="hidden lg:flex items-center relative bg-[#0E1116] p-1 rounded-xl border border-white/[0.08]">
+        <div id="nav-indicator" class="absolute top-1 left-0 h-[calc(100%-8px)] rounded-lg bg-[#1A202B] border border-white/[0.1] pointer-events-none opacity-0"></div>
+        <button data-view="jobs" onclick="switchView('jobs')" class="nav-btn relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-briefcase text-[11px]"></i> Find Jobs
+        </button>
+        <button data-view="companies" onclick="switchView('companies')" class="nav-btn relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-building text-[11px]"></i> Companies
+        </button>
+        <button data-view="seeker" onclick="switchView('seeker')" class="nav-btn relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-user-tie text-[11px]"></i> My Dashboard
+        </button>
+        <button data-view="recruiter" onclick="switchView('recruiter')" class="nav-btn relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-[11px]"></i> Recruiter ATS
+        </button>
+        <button data-view="schema" onclick="switchView('schema')" class="nav-btn relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-database text-[11px]"></i> DB Explorer
+        </button>
+      </nav>
+
+      <!-- Right Controls: Notifications & Role Switcher / Auth -->
+      <div class="flex items-center gap-2.5" id="header-auth-controls">
+        <!-- Rendered dynamically by renderHeaderState() -->
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div class="flex lg:hidden items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-white/[0.06] bg-[#07080A]">
+      <button onclick="switchView('jobs')" data-mview="jobs" class="m-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">Find Jobs</button>
+      <button onclick="switchView('companies')" data-mview="companies" class="m-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">Companies</button>
+      <button onclick="switchView('seeker')" data-mview="seeker" class="m-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">My Dashboard</button>
+      <button onclick="switchView('recruiter')" data-mview="recruiter" class="m-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">Recruiter ATS</button>
+      <button onclick="switchView('schema')" data-mview="schema" class="m-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium">DB Explorer</button>
+    </div>
+  </header>
+
+  <!-- Main View Outlet -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+    <div id="view-container"></div>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-white/[0.07] bg-[#07080A] py-6 mt-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>MySQL Schema: <strong class="text-slate-300">job_portal_system</strong> (16 Live Tables)</span>
+      </div>
+      <div class="text-slate-500">CareerOrbit Executive Edition</div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Job Detail & Quick Apply Drawer -->
+  <div id="job-drawer-backdrop" onclick="closeJobDrawer()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+  <aside id="job-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-[#0E1116] border-l border-white/[0.09] z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+    <div id="job-drawer-content" class="flex-1 overflow-y-auto p-6"></div>
+  </aside>
+
+  <!-- Slide-over Notifications Drawer -->
+  <div id="notif-drawer-backdrop" onclick="toggleNotificationsDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden"></div>
+  <aside id="notif-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#0E1116] border-l border-white/[0.09] z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+    <div class="p-5 border-b border-white/[0.08] flex items-center justify-between">
+      <div>
+        <h3 class="font-display text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-regular fa-bell text-emerald-400"></i> Notifications
+        </h3>
+        <p class="text-[11px] font-mono text-slate-500 mt-0.5">table: Notifications</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="markAllNotificationsRead()" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#141820] hover:bg-emerald-500/15 text-emerald-400 border border-white/[0.08] font-medium transition">Mark all read</button>
+        <button onclick="toggleNotificationsDrawer(false)" class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div id="notif-drawer-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+  </aside>
+
+  <!-- Universal Luxury Blur Modal (Review / Post Job / Schedule Interview / Edit Profile / Company Details) -->
+  <div id="app-modal-backdrop" onclick="closeModal()" class="fixed inset-0 bg-black/75 z-50 hidden flex items-center justify-center p-4" style="backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);">
+    <div onclick="event.stopPropagation()" id="app-modal-box" class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0E1116] border border-white/[0.11] shadow-2xl p-6 modal-spring"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT 16-TABLE RELATIONAL SEED DATA (job_portal_system)
+    // =========================================================================
+    const DB = {
+      Users: [
+        { user_id: 1, first_name: 'Rahul', last_name: 'Sharma', email: 'rahul@gmail.com', phone_number: '9876543210', user_role: 'Job_Seeker', account_status: 'Active', email_verified: true, created_at: '2026-11-15 09:00:00' },
+        { user_id: 2, first_name: 'Priya', last_name: 'Patil', email: 'priya@gmail.com', phone_number: '9876543211', user_role: 'Job_Seeker', account_status: 'Active', email_verified: true, created_at: '2026-11-15 09:10:00' },
+        { user_id: 3, first_name: 'Amit', last_name: 'Verma', email: 'amit@gmail.com', phone_number: '9876543212', user_role: 'Job_Seeker', account_status: 'Active', email_verified: true, created_at: '2026-11-15 09:20:00' },
+        { user_id: 4, first_name: 'Sneha', last_name: 'Desai', email: 'sneha@gmail.com', phone_number: '9876543213', user_role: 'Job_Seeker', account_status: 'Active', email_verified: true, created_at: '2026-11-15 09:30:00' },
+        { user_id: 5, first_name: 'Karan', last_name: 'Mehta', email: 'karan@gmail.com', phone_number: '9876543214', user_role: 'Job_Seeker', account_status: 'Active', email_verified: true, created_at: '2026-11-15 09:40:00' },
+        { user_id: 6, first_name: 'Anjali', last_name: 'Kapoor', email: 'anjali@gmail.com', phone_number: '9876543215', user_role: 'Recruiter', account_status: 'Active', email_verified: true, created_at: '2026-11-16 10:00:00' },
+        { user_id: 7, first_name: 'Rohit', last_name: 'Joshi', email: 'rohit@gmail.com', phone_number: '9876543216', user_role: 'Recruiter', account_status: 'Active', email_verified: true, created_at: '2026-11-16 10:15:00' },
+        { user_id: 8, first_name: 'Neha', last_name: 'Shah', email: 'neha@gmail.com', phone_number: '9876543217', user_role: 'Recruiter', account_status: 'Active', email_verified: true, created_at: '2026-11-16 10:30:00' },
+        { user_id: 9, first_name: 'Vikram', last_name: 'Reddy', email: 'vikram@gmail.com', phone_number: '9876543218', user_role: 'Recruiter', account_status: 'Active', email_verified: true, created_at: '2026-11-16 10:45:00' },
+        { user_id: 10, first_name: 'Pooja', last_name: 'Nair', email: 'pooja@gmail.com', phone_number: '9876543219', user_role: 'Recruiter', account_status: 'Active', email_verified: true, created_at: '2026-11-16 11:00:00' }
+      ],
+
+      Job_Seekers: [
+        { seeker_id: 1, user_id: 1, date_of_birth: '2002-05-15', gender: 'Male', current_location: 'Mumbai', professional_headline: 'Python Developer', professional_summary: 'Interested in Python development and backend technologies.', experience_years: 1, highest_qualification: 'Bachelors', current_salary: 250000, expected_salary: 450000, availability_status: 'Available' },
+        { seeker_id: 2, user_id: 2, date_of_birth: '2001-08-20', gender: 'Female', current_location: 'Pune', professional_headline: 'Web Developer', professional_summary: 'Frontend developer with knowledge of HTML CSS and JavaScript.', experience_years: 2, highest_qualification: 'Bachelors', current_salary: 300000, expected_salary: 500000, availability_status: 'Available' },
+        { seeker_id: 3, user_id: 3, date_of_birth: '2000-03-10', gender: 'Male', current_location: 'Nashik', professional_headline: 'Data Analyst', professional_summary: 'Interested in data analytics and database management.', experience_years: 2, highest_qualification: 'Masters', current_salary: 350000, expected_salary: 600000, availability_status: 'Available' },
+        { seeker_id: 4, user_id: 4, date_of_birth: '2002-11-25', gender: 'Female', current_location: 'Thane', professional_headline: 'Java Developer', professional_summary: 'Java developer with knowledge of object oriented programming.', experience_years: 1, highest_qualification: 'Bachelors', current_salary: 280000, expected_salary: 480000, availability_status: 'Available' },
+        { seeker_id: 5, user_id: 5, date_of_birth: '2001-01-18', gender: 'Male', current_location: 'Bengaluru', professional_headline: 'UI UX Designer', professional_summary: 'Creative designer interested in user interface and user experience.', experience_years: 3, highest_qualification: 'Bachelors', current_salary: 400000, expected_salary: 650000, availability_status: 'Currently Employed' }
+      ],
+
+      Companies: [
+        { company_id: 1, company_name: 'TechNova Solutions', industry: 'Information Technology', company_size: '201-500', website: 'https://technova.example.com', company_email: 'contact@technova.example.com', company_phone: '9123456780', description: 'Software development and IT consulting company.', headquarters_location: 'Mumbai', founded_year: 2015, company_status: 'Verified', icon: 'fa-microchip', banner: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80' },
+        { company_id: 2, company_name: 'DataSphere Analytics', industry: 'Data Analytics', company_size: '51-200', website: 'https://datasphere.example.com', company_email: 'info@datasphere.example.com', company_phone: '9123456781', description: 'Company specializing in data analytics and business intelligence.', headquarters_location: 'Pune', founded_year: 2018, company_status: 'Verified', icon: 'fa-chart-line', banner: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80' },
+        { company_id: 3, company_name: 'WebCraft Studios', industry: 'Web Development', company_size: '51-200', website: 'https://webcraft.example.com', company_email: 'hello@webcraft.example.com', company_phone: '9123456782', description: 'Web design and application development company.', headquarters_location: 'Bengaluru', founded_year: 2016, company_status: 'Verified', icon: 'fa-code', banner: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=900&q=80' },
+        { company_id: 4, company_name: 'FinEdge Technologies', industry: 'Finance Technology', company_size: '201-500', website: 'https://finedge.example.com', company_email: 'contact@finedge.example.com', company_phone: '9123456783', description: 'Financial technology and software solutions provider.', headquarters_location: 'Hyderabad', founded_year: 2017, company_status: 'Verified', icon: 'fa-landmark', banner: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80' },
+        { company_id: 5, company_name: 'CreativePixel Agency', industry: 'Digital Marketing', company_size: '11-50', website: 'https://creativepixel.example.com', company_email: 'info@creativepixel.example.com', company_phone: '9123456784', description: 'Digital marketing and creative design agency.', headquarters_location: 'Delhi', founded_year: 2020, company_status: 'Verified', icon: 'fa-bullhorn', banner: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80' }
+      ],
+
+      Recruiters: [
+        { recruiter_id: 1, user_id: 6, company_id: 1, job_title: 'HR Manager', department: 'Human Resources', work_email: 'anjali@technova.example.com', work_phone: '9223456780', linkedin_url: 'https://linkedin.com/in/anjali', recruiter_status: 'Active' },
+        { recruiter_id: 2, user_id: 7, company_id: 2, job_title: 'Talent Acquisition Specialist', department: 'Recruitment', work_email: 'rohit@datasphere.example.com', work_phone: '9223456781', linkedin_url: 'https://linkedin.com/in/rohit', recruiter_status: 'Active' },
+        { recruiter_id: 3, user_id: 8, company_id: 3, job_title: 'Senior HR Executive', department: 'Human Resources', work_email: 'neha@webcraft.example.com', work_phone: '9223456782', linkedin_url: 'https://linkedin.com/in/neha', recruiter_status: 'Active' },
+        { recruiter_id: 4, user_id: 9, company_id: 4, job_title: 'Recruitment Manager', department: 'Hiring', work_email: 'vikram@finedge.example.com', work_phone: '9223456783', linkedin_url: 'https://linkedin.com/in/vikram', recruiter_status: 'Active' },
+        { recruiter_id: 5, user_id: 10, company_id: 5, job_title: 'HR Executive', department: 'Human Resources', work_email: 'pooja@creativepixel.example.com', work_phone: '9223456784', linkedin_url: 'https://linkedin.com/in/pooja', recruiter_status: 'Active' }
+      ],
+
+      Categories: [
+        { category_id: 1, category_name: 'Information Technology', category_code: 'IT', description: 'Jobs related to software, computers and technology.', parent_category_id: null, industry: 'Technology', category_status: 'Active', display_order: 1 },
+        { category_id: 2, category_name: 'Finance', category_code: 'FIN', description: 'Jobs related to banking, accounting and financial services.', parent_category_id: null, industry: 'Finance', category_status: 'Active', display_order: 2 },
+        { category_id: 3, category_name: 'Healthcare', category_code: 'HEALTH', description: 'Jobs related to hospitals, medical services and healthcare.', parent_category_id: null, industry: 'Healthcare', category_status: 'Active', display_order: 3 },
+        { category_id: 4, category_name: 'Marketing', category_code: 'MKT', description: 'Jobs related to advertising, branding and digital marketing.', parent_category_id: null, industry: 'Marketing', category_status: 'Active', display_order: 4 },
+        { category_id: 5, category_name: 'Education', category_code: 'EDU', description: 'Jobs related to teaching, training and academic services.', parent_category_id: null, industry: 'Education', category_status: 'Active', display_order: 5 }
+      ],
+
+      Skills: [
+        { skill_id: 1, category_id: 1, skill_name: 'Python', skill_code: 'SK001', skill_type: 'Technical', description: 'Programming language used for software development and automation.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 2, category_id: 1, skill_name: 'Java', skill_code: 'SK002', skill_type: 'Technical', description: 'Object oriented programming language used for application development.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 3, category_id: 1, skill_name: 'SQL', skill_code: 'SK003', skill_type: 'Technical', description: 'Language used for managing and querying databases.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 4, category_id: 2, skill_name: 'Financial Analysis', skill_code: 'SK004', skill_type: 'Technical', description: 'Skill used to analyze financial data and business performance.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 5, category_id: 2, skill_name: 'Accounting', skill_code: 'SK005', skill_type: 'Technical', description: 'Skill related to recording and managing financial transactions.', demand_level: 'Medium', skill_status: 'Active', is_verified: true },
+        { skill_id: 6, category_id: 3, skill_name: 'Patient Care', skill_code: 'SK006', skill_type: 'Professional', description: 'Ability to provide care and support to patients.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 7, category_id: 3, skill_name: 'Medical Terminology', skill_code: 'SK007', skill_type: 'Professional', description: 'Knowledge of medical terms used in healthcare.', demand_level: 'Medium', skill_status: 'Active', is_verified: true },
+        { skill_id: 8, category_id: 4, skill_name: 'Digital Marketing', skill_code: 'SK008', skill_type: 'Technical', description: 'Promoting products and services through digital platforms.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 9, category_id: 4, skill_name: 'SEO', skill_code: 'SK009', skill_type: 'Technical', description: 'Search engine optimization techniques for improving website visibility.', demand_level: 'High', skill_status: 'Active', is_verified: true },
+        { skill_id: 10, category_id: 5, skill_name: 'Communication', skill_code: 'SK010', skill_type: 'Soft Skill', description: 'Ability to communicate information clearly and effectively.', demand_level: 'High', skill_status: 'Active', is_verified: true }
+      ],
+
+      Job_Types: [
+        { job_type_id: 1, type_name: 'Full-Time', type_code: 'FT', type_description: 'Permanent employment with regular working hours.', working_hours: 40, employment_duration: 'Permanent', is_remote_allowed: false, paid_status: true, type_status: 'Active' },
+        { job_type_id: 2, type_name: 'Part-Time', type_code: 'PT', type_description: 'Employment with fewer working hours than full-time positions.', working_hours: 20, employment_duration: 'Flexible', is_remote_allowed: false, paid_status: true, type_status: 'Active' },
+        { job_type_id: 3, type_name: 'Internship', type_code: 'INT', type_description: 'Temporary training opportunity for students and fresh graduates.', working_hours: 30, employment_duration: '3-6 Months', is_remote_allowed: false, paid_status: true, type_status: 'Active' },
+        { job_type_id: 4, type_name: 'Contract', type_code: 'CON', type_description: 'Employment for a specific project or fixed period.', working_hours: 40, employment_duration: '6-12 Months', is_remote_allowed: true, paid_status: true, type_status: 'Active' },
+        { job_type_id: 5, type_name: 'Remote', type_code: 'REM', type_description: 'Employment where employees can work from a remote location.', working_hours: 40, employment_duration: 'Permanent', is_remote_allowed: true, paid_status: true, type_status: 'Active' }
+      ],
+
+      Jobs: [
+        { job_id: 1, company_id: 1, recruiter_id: 1, category_id: 1, job_title: 'Python Developer', job_description: 'Develop and maintain software applications using Python. Architect resilient APIs, collaborate on backend services, and optimize relational database performance.', required_skills: 'Python, SQL, Problem Solving', job_type: 'Full-Time', experience_required: '1-2 Years', qualification_required: 'Bachelors in Computer Science', salary_min: 400000, salary_max: 700000, job_location: 'Mumbai', vacancies: 3, application_deadline: '2027-01-31', job_status: 'Open', posted_at: '2026-11-28 10:00:00' },
+        { job_id: 2, company_id: 2, recruiter_id: 2, category_id: 2, job_title: 'Financial Analyst', job_description: 'Analyze financial data and prepare business reports. Build executive forecasting models, track unit economics, and deliver actionable insights.', required_skills: 'Financial Analysis, Accounting, Excel', job_type: 'Full-Time', experience_required: '1-3 Years', qualification_required: 'Bachelors in Finance', salary_min: 450000, salary_max: 750000, job_location: 'Pune', vacancies: 2, application_deadline: '2027-02-15', job_status: 'Open', posted_at: '2026-11-29 11:30:00' },
+        { job_id: 3, company_id: 3, recruiter_id: 3, category_id: 1, job_title: 'Web Developer', job_description: 'Design and develop responsive websites and web applications. Craft modern interfaces, integrate REST endpoints, and maintain high lighthouse performance.', required_skills: 'HTML, CSS, JavaScript, SQL', job_type: 'Full-Time', experience_required: '1-2 Years', qualification_required: 'Bachelors in Computer Science', salary_min: 350000, salary_max: 600000, job_location: 'Bengaluru', vacancies: 4, application_deadline: '2027-02-20', job_status: 'Open', posted_at: '2026-11-30 09:45:00' },
+        { job_id: 4, company_id: 4, recruiter_id: 4, category_id: 2, job_title: 'Junior Accountant', job_description: 'Maintain financial records and assist with accounting operations including ledger reconciliation, tax filings, and monthly balance sheets.', required_skills: 'Accounting, Financial Analysis', job_type: 'Part-Time', experience_required: '0-2 Years', qualification_required: 'Bachelors in Commerce', salary_min: 250000, salary_max: 450000, job_location: 'Hyderabad', vacancies: 2, application_deadline: '2027-02-28', job_status: 'Open', posted_at: '2026-12-01 14:20:00' },
+        { job_id: 5, company_id: 5, recruiter_id: 5, category_id: 4, job_title: 'Digital Marketing Executive', job_description: 'Manage digital marketing campaigns and improve online visibility across organic search, paid acquisition, and brand storytelling.', required_skills: 'Digital Marketing, SEO, Communication', job_type: 'Full-Time', experience_required: '1-2 Years', qualification_required: 'Bachelors in Marketing', salary_min: 300000, salary_max: 550000, job_location: 'Delhi', vacancies: 3, application_deadline: '2027-03-10', job_status: 'Open', posted_at: '2026-12-02 16:00:00' }
+      ],
+
+      Applications: [
+        { application_id: 1, job_id: 1, seeker_id: 1, application_date: '2026-12-01 10:30:00', application_status: 'Pending', cover_letter: 'I am interested in the Python Developer position and have knowledge of Python and SQL.', resume_url: 'https://example.com/resumes/rahul.pdf', expected_salary: 450000, notice_period_days: 15, recruiter_feedback: null, interview_required: true, application_source: 'Website' },
+        { application_id: 2, job_id: 3, seeker_id: 2, application_date: '2026-12-01 11:00:00', application_status: 'Shortlisted', cover_letter: 'I have experience in frontend development and web technologies.', resume_url: 'https://example.com/resumes/priya.pdf', expected_salary: 500000, notice_period_days: 30, recruiter_feedback: 'Candidate has relevant frontend skills.', interview_required: true, application_source: 'Website' },
+        { application_id: 3, job_id: 2, seeker_id: 3, application_date: '2026-12-02 09:15:00', application_status: 'Pending', cover_letter: 'I am interested in financial analysis and have knowledge of accounting.', resume_url: 'https://example.com/resumes/amit.pdf', expected_salary: 600000, notice_period_days: 30, recruiter_feedback: null, interview_required: true, application_source: 'Website' },
+        { application_id: 4, job_id: 3, seeker_id: 4, application_date: '2026-12-02 12:00:00', application_status: 'Rejected', cover_letter: 'I would like to apply for the Web Developer position.', resume_url: 'https://example.com/resumes/sneha.pdf', expected_salary: 480000, notice_period_days: 15, recruiter_feedback: 'Required experience does not match.', interview_required: false, application_source: 'Website' },
+        { application_id: 5, job_id: 5, seeker_id: 5, application_date: '2026-12-03 14:30:00', application_status: 'Shortlisted', cover_letter: 'I have experience in UI UX design and digital marketing.', resume_url: 'https://example.com/resumes/karan.pdf', expected_salary: 650000, notice_period_days: 45, recruiter_feedback: 'Candidate profile looks suitable.', interview_required: true, application_source: 'Website' },
+        { application_id: 6, job_id: 1, seeker_id: 2, application_date: '2026-12-04 10:00:00', application_status: 'Pending', cover_letter: 'I am interested in learning and contributing to Python development.', resume_url: 'https://example.com/resumes/priya.pdf', expected_salary: 500000, notice_period_days: 30, recruiter_feedback: null, interview_required: false, application_source: 'Website' },
+        { application_id: 7, job_id: 4, seeker_id: 3, application_date: '2026-12-04 13:45:00', application_status: 'Pending', cover_letter: 'I have knowledge of accounting and financial records.', resume_url: 'https://example.com/resumes/amit.pdf', expected_salary: 600000, notice_period_days: 30, recruiter_feedback: null, interview_required: false, application_source: 'Website' },
+        { application_id: 8, job_id: 5, seeker_id: 1, application_date: '2026-12-05 09:30:00', application_status: 'Pending', cover_letter: 'I am interested in digital marketing and SEO.', resume_url: 'https://example.com/resumes/rahul.pdf', expected_salary: 450000, notice_period_days: 15, recruiter_feedback: null, interview_required: false, application_source: 'Website' },
+        { application_id: 9, job_id: 2, seeker_id: 5, application_date: '2026-12-05 11:20:00', application_status: 'Under Review', cover_letter: 'I have an interest in financial management and analysis.', resume_url: 'https://example.com/resumes/karan.pdf', expected_salary: 650000, notice_period_days: 45, recruiter_feedback: 'Application is currently under review.', interview_required: true, application_source: 'Website' },
+        { application_id: 10, job_id: 4, seeker_id: 4, application_date: '2026-12-05 15:00:00', application_status: 'Pending', cover_letter: 'I am interested in the Junior Accountant position.', resume_url: 'https://example.com/resumes/sneha.pdf', expected_salary: 480000, notice_period_days: 15, recruiter_feedback: null, interview_required: false, application_source: 'Website' }
+      ],
+
+      Resumes: [
+        { resume_id: 1, seeker_id: 1, resume_title: 'Rahul Python Developer Resume', file_name: 'rahul_resume.pdf', file_url: 'https://example.com/resumes/rahul.pdf', file_type: 'PDF', file_size_kb: 250, professional_summary: 'Python developer interested in backend development and SQL.', experience_years: 1, education_details: 'Bachelor of Computer Science', is_primary: true, visibility_status: 'Visible', uploaded_at: '2026-11-20 10:00:00' },
+        { resume_id: 2, seeker_id: 2, resume_title: 'Priya Web Developer Resume', file_name: 'priya_resume.pdf', file_url: 'https://example.com/resumes/priya.pdf', file_type: 'PDF', file_size_kb: 300, professional_summary: 'Frontend developer with knowledge of HTML CSS and JavaScript.', experience_years: 2, education_details: 'Bachelor of Computer Science', is_primary: true, visibility_status: 'Visible', uploaded_at: '2026-11-20 11:00:00' },
+        { resume_id: 3, seeker_id: 3, resume_title: 'Amit Data Analyst Resume', file_name: 'amit_resume.pdf', file_url: 'https://example.com/resumes/amit.pdf', file_type: 'PDF', file_size_kb: 275, professional_summary: 'Data analyst interested in data management and financial analysis.', experience_years: 2, education_details: 'Master of Business Administration', is_primary: true, visibility_status: 'Visible', uploaded_at: '2026-11-21 09:30:00' },
+        { resume_id: 4, seeker_id: 4, resume_title: 'Sneha Java Developer Resume', file_name: 'sneha_resume.pdf', file_url: 'https://example.com/resumes/sneha.pdf', file_type: 'PDF', file_size_kb: 220, professional_summary: 'Java developer with knowledge of object oriented programming.', experience_years: 1, education_details: 'Bachelor of Information Technology', is_primary: true, visibility_status: 'Visible', uploaded_at: '2026-11-21 14:15:00' },
+        { resume_id: 5, seeker_id: 5, resume_title: 'Karan UI UX Designer Resume', file_name: 'karan_resume.pdf', file_url: 'https://example.com/resumes/karan.pdf', file_type: 'PDF', file_size_kb: 320, professional_summary: 'Creative professional interested in UI UX design and digital marketing.', experience_years: 3, education_details: 'Bachelor of Design', is_primary: true, visibility_status: 'Visible', uploaded_at: '2026-11-22 16:00:00' }
+      ],
+
+      Saved_Jobs: [
+        { saved_job_id: 1, seeker_id: 1, job_id: 1, saved_date: '2026-12-01 10:00:00', reminder_date: '2026-12-10', notes: 'Interested in the Python Developer position.', priority_level: 'High', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 2, seeker_id: 2, job_id: 3, saved_date: '2026-12-01 11:30:00', reminder_date: '2026-12-12', notes: 'Suitable opportunity for web development.', priority_level: 'High', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 3, seeker_id: 3, job_id: 2, saved_date: '2026-12-02 09:00:00', reminder_date: '2026-12-15', notes: 'Good opportunity in financial analysis.', priority_level: 'Medium', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 4, seeker_id: 4, job_id: 4, saved_date: '2026-12-02 12:30:00', reminder_date: '2026-12-16', notes: 'Interested in accounting responsibilities.', priority_level: 'Medium', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 5, seeker_id: 5, job_id: 5, saved_date: '2026-12-03 14:00:00', reminder_date: '2026-12-18', notes: 'Suitable position for digital marketing experience.', priority_level: 'High', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 6, seeker_id: 1, job_id: 5, saved_date: '2026-12-04 10:15:00', reminder_date: '2026-12-19', notes: 'Explore the digital marketing opportunity.', priority_level: 'Low', notification_enabled: false, saved_status: 'Active' },
+        { saved_job_id: 7, seeker_id: 2, job_id: 1, saved_date: '2026-12-04 13:00:00', reminder_date: '2026-12-20', notes: 'Interested in learning Python development.', priority_level: 'Medium', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 8, seeker_id: 3, job_id: 4, saved_date: '2026-12-05 09:45:00', reminder_date: '2026-12-21', notes: 'Considering the junior accountant position.', priority_level: 'Low', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 9, seeker_id: 4, job_id: 2, saved_date: '2026-12-05 11:30:00', reminder_date: '2026-12-22', notes: 'Interested in financial analysis.', priority_level: 'High', notification_enabled: true, saved_status: 'Active' },
+        { saved_job_id: 10, seeker_id: 5, job_id: 3, saved_date: '2026-12-05 15:00:00', reminder_date: '2026-12-23', notes: 'Interested in web development opportunities.', priority_level: 'Medium', notification_enabled: true, saved_status: 'Active' }
+      ],
+
+      Interviews: [
+        { interview_id: 1, application_id: 1, recruiter_id: 1, interview_round: 'Technical Round', interview_type: 'Technical', interview_mode: 'Online', interview_date: '2026-12-10 10:00:00', interview_duration: 60, interview_location: null, meeting_link: 'https://meet.example.com/interview1', interview_status: 'Scheduled', interviewer_feedback: null, interview_result: 'Pending' },
+        { interview_id: 2, application_id: 2, recruiter_id: 3, interview_round: 'HR Round', interview_type: 'HR', interview_mode: 'Online', interview_date: '2026-12-11 11:00:00', interview_duration: 45, interview_location: null, meeting_link: 'https://meet.example.com/interview2', interview_status: 'Scheduled', interviewer_feedback: null, interview_result: 'Pending' },
+        { interview_id: 3, application_id: 3, recruiter_id: 2, interview_round: 'Technical Round', interview_type: 'Technical', interview_mode: 'Offline', interview_date: '2026-12-12 12:00:00', interview_duration: 60, interview_location: 'Pune Office', meeting_link: null, interview_status: 'Scheduled', interviewer_feedback: null, interview_result: 'Pending' },
+        { interview_id: 4, application_id: 5, recruiter_id: 5, interview_round: 'Final Round', interview_type: 'Managerial', interview_mode: 'Online', interview_date: '2026-12-13 14:00:00', interview_duration: 45, interview_location: null, meeting_link: 'https://meet.example.com/interview4', interview_status: 'Scheduled', interviewer_feedback: null, interview_result: 'Pending' },
+        { interview_id: 5, application_id: 9, recruiter_id: 2, interview_round: 'HR Round', interview_type: 'HR', interview_mode: 'Offline', interview_date: '2026-12-14 15:00:00', interview_duration: 30, interview_location: 'Pune Office', meeting_link: null, interview_status: 'Scheduled', interviewer_feedback: null, interview_result: 'Pending' }
+      ],
+
+      Notifications: [
+        { notification_id: 1, user_id: 1, application_id: 1, notification_title: 'Application Submitted', notification_message: 'Your application for Python Developer at TechNova Solutions has been submitted successfully.', notification_type: 'Application', delivery_channel: 'In-App', is_read: true, priority_level: 'Medium', notification_status: 'Sent', sent_at: '2026-12-01 10:35:00' },
+        { notification_id: 2, user_id: 2, application_id: 2, notification_title: 'Application Shortlisted', notification_message: 'Congratulations! Your application for Web Developer at WebCraft Studios has been shortlisted.', notification_type: 'Application', delivery_channel: 'In-App', is_read: true, priority_level: 'High', notification_status: 'Sent', sent_at: '2026-12-02 09:00:00' },
+        { notification_id: 3, user_id: 3, application_id: 3, notification_title: 'Application Submitted', notification_message: 'Your application for Financial Analyst at DataSphere Analytics has been received.', notification_type: 'Application', delivery_channel: 'Email', is_read: false, priority_level: 'Medium', notification_status: 'Sent', sent_at: '2026-12-02 09:20:00' },
+        { notification_id: 4, user_id: 4, application_id: 4, notification_title: 'Application Status Updated', notification_message: 'Your application for Web Developer has been rejected.', notification_type: 'Application', delivery_channel: 'In-App', is_read: true, priority_level: 'Medium', notification_status: 'Sent', sent_at: '2026-12-03 10:00:00' },
+        { notification_id: 5, user_id: 5, application_id: 5, notification_title: 'Application Shortlisted', notification_message: 'Your application for Digital Marketing Executive has been shortlisted.', notification_type: 'Application', delivery_channel: 'In-App', is_read: false, priority_level: 'High', notification_status: 'Sent', sent_at: '2026-12-03 15:00:00' },
+        { notification_id: 6, user_id: 6, application_id: null, notification_title: 'New Job Applications', notification_message: 'New applications have been received for the vacancies posted by your company.', notification_type: 'General', delivery_channel: 'In-App', is_read: false, priority_level: 'Medium', notification_status: 'Sent', sent_at: '2026-12-04 09:00:00' },
+        { notification_id: 7, user_id: 7, application_id: 3, notification_title: 'Candidate Application Received', notification_message: 'Amit Verma has applied for the Financial Analyst position.', notification_type: 'Application', delivery_channel: 'Email', is_read: true, priority_level: 'Medium', notification_status: 'Sent', sent_at: '2026-12-04 10:00:00' },
+        { notification_id: 8, user_id: 8, application_id: 2, notification_title: 'Interview Scheduled', notification_message: 'An interview has been scheduled for the shortlisted candidate.', notification_type: 'Interview', delivery_channel: 'In-App', is_read: false, priority_level: 'High', notification_status: 'Sent', sent_at: '2026-12-05 11:00:00' },
+        { notification_id: 9, user_id: 9, application_id: 9, notification_title: 'Interview Scheduled', notification_message: 'An interview has been scheduled for the Financial Analyst application.', notification_type: 'Interview', delivery_channel: 'Email', is_read: false, priority_level: 'High', notification_status: 'Sent', sent_at: '2026-12-05 12:00:00' },
+        { notification_id: 10, user_id: 10, application_id: null, notification_title: 'Welcome to Job Portal', notification_message: 'Your recruiter account is successfully registered on the Job Portal System.', notification_type: 'General', delivery_channel: 'In-App', is_read: true, priority_level: 'Low', notification_status: 'Sent', sent_at: '2026-12-05 14:00:00' }
+      ],
+
+      Job_Alerts: [
+        { alert_id: 1, seeker_id: 1, category_id: 1, job_type_id: 1, alert_name: 'Python Developer Job Alert', preferred_location: 'Mumbai', minimum_salary: 400000, maximum_salary: 700000, experience_level: '1-2 Years', alert_frequency: 'Daily', is_active: true },
+        { alert_id: 2, seeker_id: 2, category_id: 1, job_type_id: 1, alert_name: 'Web Developer Job Alert', preferred_location: 'Bengaluru', minimum_salary: 350000, maximum_salary: 600000, experience_level: '1-2 Years', alert_frequency: 'Weekly', is_active: true },
+        { alert_id: 3, seeker_id: 3, category_id: 2, job_type_id: 1, alert_name: 'Finance Job Alert', preferred_location: 'Pune', minimum_salary: 450000, maximum_salary: 750000, experience_level: '1-3 Years', alert_frequency: 'Daily', is_active: true },
+        { alert_id: 4, seeker_id: 4, category_id: 2, job_type_id: 2, alert_name: 'Accounting Job Alert', preferred_location: 'Hyderabad', minimum_salary: 250000, maximum_salary: 450000, experience_level: '0-2 Years', alert_frequency: 'Weekly', is_active: true },
+        { alert_id: 5, seeker_id: 5, category_id: 4, job_type_id: 1, alert_name: 'Digital Marketing Job Alert', preferred_location: 'Delhi', minimum_salary: 300000, maximum_salary: 550000, experience_level: '1-2 Years', alert_frequency: 'Daily', is_active: true }
+      ],
+
+      Application_Status_History: [
+        { history_id: 1, application_id: 1, changed_by: 6, previous_status: null, new_status: 'Pending', change_reason: 'Candidate submitted a new job application.', change_source: 'System', remarks: 'Application received successfully.', notification_sent: true, change_date: '2026-12-01 10:35:00' },
+        { history_id: 2, application_id: 2, changed_by: 8, previous_status: 'Pending', new_status: 'Shortlisted', change_reason: 'Candidate profile matches the job requirements.', change_source: 'Recruiter', remarks: 'Candidate shortlisted for the next round.', notification_sent: true, change_date: '2026-12-02 09:00:00' },
+        { history_id: 3, application_id: 3, changed_by: 7, previous_status: null, new_status: 'Pending', change_reason: 'Candidate submitted a new job application.', change_source: 'System', remarks: 'Application is awaiting recruiter review.', notification_sent: true, change_date: '2026-12-02 09:20:00' },
+        { history_id: 4, application_id: 4, changed_by: 8, previous_status: 'Pending', new_status: 'Rejected', change_reason: 'Candidate experience does not match the requirements.', change_source: 'Recruiter', remarks: 'Application rejected after initial screening.', notification_sent: true, change_date: '2026-12-03 10:00:00' },
+        { history_id: 5, application_id: 5, changed_by: 10, previous_status: 'Pending', new_status: 'Shortlisted', change_reason: 'Candidate profile meets the selection criteria.', change_source: 'Recruiter', remarks: 'Candidate shortlisted for the final round.', notification_sent: true, change_date: '2026-12-03 15:00:00' },
+        { history_id: 6, application_id: 6, changed_by: 6, previous_status: null, new_status: 'Pending', change_reason: 'Candidate submitted a new job application.', change_source: 'System', remarks: 'Application successfully received.', notification_sent: true, change_date: '2026-12-04 10:00:00' },
+        { history_id: 7, application_id: 7, changed_by: 9, previous_status: null, new_status: 'Pending', change_reason: 'Candidate submitted a new job application.', change_source: 'System', remarks: 'Application is awaiting review.', notification_sent: true, change_date: '2026-12-04 13:45:00' },
+        { history_id: 8, application_id: 8, changed_by: 10, previous_status: null, new_status: 'Pending', change_reason: 'Candidate submitted a new job application.', change_source: 'System', remarks: 'Application received successfully.', notification_sent: true, change_date: '2026-12-05 09:30:00' },
+        { history_id: 9, application_id: 9, changed_by: 7, previous_status: 'Pending', new_status: 'Under Review', change_reason: 'Recruiter is reviewing the candidate profile.', change_source: 'Recruiter', remarks: 'Application is currently under evaluation.', notification_sent: true, change_date: '2026-12-05 11:20:00' },
+        { history_id: 10, application_id: 10, changed_by: 9, previous_status: null, new_status: 'Pending', change_reason: 'Candidate submitted a new job application.', change_source: 'System', remarks: 'Application is awaiting recruiter review.', notification_sent: true, change_date: '2026-12-05 15:00:00' }
+      ],
+
+      Company_Reviews: [
+        { review_id: 1, company_id: 1, seeker_id: 1, application_id: 1, overall_rating: 4.5, work_environment_rating: 4.5, management_rating: 4.0, salary_benefits_rating: 4.0, review_title: 'Positive Company Experience', review_description: 'TechNova Solutions provides a supportive environment with good opportunities to improve technical skills.', employment_status: 'Applicant', review_date: '2026-12-06 11:00:00', is_anonymous: false, review_status: 'Published' },
+        { review_id: 2, company_id: 3, seeker_id: 2, application_id: 2, overall_rating: 4.0, work_environment_rating: 4.0, management_rating: 4.0, salary_benefits_rating: 3.5, review_title: 'Good Work Environment', review_description: 'WebCraft Studios offers a collaborative atmosphere and encourages employees to learn new web technologies.', employment_status: 'Applicant', review_date: '2026-12-06 12:15:00', is_anonymous: false, review_status: 'Published' },
+        { review_id: 3, company_id: 2, seeker_id: 3, application_id: 3, overall_rating: 4.5, work_environment_rating: 4.0, management_rating: 4.5, salary_benefits_rating: 4.5, review_title: 'Professional Management', review_description: 'DataSphere Analytics has a professional management team and provides opportunities for career development.', employment_status: 'Applicant', review_date: '2026-12-06 14:30:00', is_anonymous: true, review_status: 'Published' },
+        { review_id: 4, company_id: 5, seeker_id: 5, application_id: 5, overall_rating: 4.0, work_environment_rating: 4.5, management_rating: 4.0, salary_benefits_rating: 3.5, review_title: 'Creative Workplace', review_description: 'CreativePixel Agency provides a creative workplace with opportunities to develop digital marketing skills.', employment_status: 'Applicant', review_date: '2026-12-07 10:00:00', is_anonymous: false, review_status: 'Published' },
+        { review_id: 5, company_id: 4, seeker_id: 3, application_id: 7, overall_rating: 3.5, work_environment_rating: 3.5, management_rating: 3.0, salary_benefits_rating: 4.0, review_title: 'Decent Work Environment', review_description: 'FinEdge Technologies offers a decent work environment and opportunities to understand accounting operations.', employment_status: 'Applicant', review_date: '2026-12-07 16:45:00', is_anonymous: false, review_status: 'Published' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. STATE & UTILITIES
+    // =========================================================================
+    const state = {
+      currentView: 'jobs',
+      activeUserId: null, // Start signed out so user can test Sign In & Continue with Google immediately
+      filters: {
+        query: '',
+        location: '',
+        experience: '',
+        categories: [],
+        jobTypes: [],
+        locations: [],
+        minSalaryLPA: 0,
+        sortBy: 'latest'
+      },
+      expandedHistoryAppId: null,
+      selectedSchemaTable: 'Jobs',
+      schemaSearch: ''
+    };
+
+    const getUser = (id = state.activeUserId) => id ? DB.Users.find(u => u.user_id === id) : null;
+    const getSeeker = (uid = state.activeUserId) => uid ? DB.Job_Seekers.find(s => s.user_id === uid) : null;
+    const getRecruiter = (uid = state.activeUserId) => uid ? DB.Recruiters.find(r => r.user_id === uid) : null;
+    const getCompany = (cid) => DB.Companies.find(c => c.company_id === cid);
+    const getCategory = (catId) => DB.Categories.find(c => c.category_id === catId);
+    const getJob = (jid) => DB.Jobs.find(j => j.job_id === jid);
+
+    const formatLPA = (amount) => amount ? `₹${(amount / 100000).toFixed(1)} LPA` : 'Not Disclosed';
+    const nowTimestamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+    const getCompanyRating = (companyId) => {
+      const reviews = DB.Company_Reviews.filter(r => r.company_id === companyId && r.review_status === 'Published');
+      if (!reviews.length) return { avg: '4.0', count: 0 };
+      const sum = reviews.reduce((a, r) => a + Number(r.overall_rating), 0);
+      return { avg: (sum / reviews.length).toFixed(1), count: reviews.length };
+    };
+
+    const statusBadgeClass = (status) => {
+      switch (status) {
+        case 'Shortlisted':
+        case 'Open':
+        case 'Active':
+        case 'Verified':
+        case 'Published':
+          return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25';
+        case 'Under Review':
+        case 'Scheduled':
+          return 'bg-white/5 text-slate-200 border-white/15';
+        case 'Pending':
+          return 'bg-amber-500/10 text-amber-400 border-amber-500/25';
+        case 'Rejected':
+        case 'Closed':
+          return 'bg-crimson-500/10 text-crimson-400 border-crimson-500/25';
+        default:
+          return 'bg-white/5 text-slate-300 border-white/10';
+      }
+    };
+
+    // Global Mouse-Tracking Radial Spotlight
+    document.addEventListener('mousemove', (e) => {
+      const card = e.target.closest('.spotlight-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    });
+
+    // Toast Notifications
+    function showToast(title, message, type = 'emerald') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+      const styles = {
+        emerald: 'border-emerald-500/40 text-emerald-400',
+        amber: 'border-amber-500/40 text-amber-400',
+        crimson: 'border-crimson-500/40 text-crimson-400'
+      };
+      const icons = {
+        emerald: 'fa-circle-check',
+        amber: 'fa-star',
+        crimson: 'fa-circle-exclamation'
+      };
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto rounded-xl bg-[#0E1116]/95 border ${styles[type] || styles.emerald} p-3.5 shadow-2xl backdrop-blur-xl toast-in flex items-start gap-3`;
+      el.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.emerald} mt-0.5 text-sm"></i>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-semibold text-white">${title}</p>
+          <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">${message}</p>
+        </div>
+        <button onclick="document.getElementById('${id}')?.remove()" class="text-slate-500 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3800);
+    }
+
+    // Animated KPI Counters
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = Number(el.getAttribute('data-count'));
+        if (isNaN(target) || target === 0) {
+          el.textContent = '0';
+          return;
+        }
+        const duration = 550;
+        const start = performance.now();
+        const step = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.round(eased * target);
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    // =========================================================================
+    // 3. HEADER, SLIDING NAV INDICATOR & NOTIFICATIONS
+    // =========================================================================
+    function updateNavIndicator() {
+      const nav = document.getElementById('desktop-nav');
+      const indicator = document.getElementById('nav-indicator');
+      const activeBtn = nav?.querySelector(`button[data-view="${state.currentView}"]`);
+      if (activeBtn && indicator) {
+        indicator.style.width = `${activeBtn.offsetWidth}px`;
+        indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+        indicator.style.opacity = '1';
+      }
+    }
+
+    window.addEventListener('resize', updateNavIndicator);
+
+    function renderHeaderState() {
+      const user = getUser();
+      const authContainer = document.getElementById('header-auth-controls');
+
+      if (!user) {
+        authContainer.innerHTML = `
+          <button onclick="openAuthModal('google')" class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0E1116] hover:bg-[#141820] border border-white/[0.1] hover:border-white/25 text-xs font-semibold text-slate-200 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+            <span>Google</span>
+          </button>
+          <button onclick="openAuthModal('signin')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-2">
+            <i class="fa-solid fa-right-to-bracket text-[11px]"></i> Sign In
+          </button>
+        `;
+      } else {
+        const initials = `${user.first_name[0]}${user.last_name[0]}`;
+        const unread = DB.Notifications.filter(n => n.user_id === user.user_id && !n.is_read).length;
+        const roleLabel = user.user_role === 'Job_Seeker'
+          ? `Job_Seeker • #${getSeeker()?.seeker_id || ''}`
+          : `Recruiter • ${getCompany(getRecruiter()?.company_id)?.company_name.split(' ')[0] || 'ATS'}`;
+        const roleColor = user.user_role === 'Job_Seeker' ? 'text-emerald-400' : 'text-amber-400';
+
+        authContainer.innerHTML = `
+          <button onclick="toggleNotificationsDrawer()" class="relative w-9 h-9 rounded-xl bg-[#0E1116] hover:bg-[#141820] border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white flex items-center justify-center transition" title="Notification Center">
+            <i class="fa-regular fa-bell text-sm"></i>
+            ${unread > 0 ? `<span class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-emerald-500 text-[#07080A] font-mono font-bold text-[10px] flex items-center justify-center">${unread}</span>` : ''}
+          </button>
+
+          <div class="relative">
+            <button onclick="toggleUserDropdown()" id="user-switcher-btn" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-[#0E1116] hover:bg-[#141820] border border-white/[0.08] hover:border-white/20 transition">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-bold text-xs flex items-center justify-center">${initials}</div>
+              <div class="text-left hidden sm:block">
+                <div class="text-xs font-semibold text-white leading-tight">${user.first_name} ${user.last_name}</div>
+                <div class="text-[10px] font-mono ${roleColor} leading-tight">${roleLabel}</div>
+              </div>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 ml-0.5"></i>
+            </button>
+
+            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-[#0E1116] border border-white/[0.1] shadow-2xl shadow-black/90 py-2 z-50 modal-spring">
+              <div class="px-3.5 py-2 border-b border-white/[0.06] flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Active Session</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${user.email}</p>
+                </div>
+                <button onclick="signOutUser()" class="px-2.5 py-1 rounded-lg bg-crimson-500/10 hover:bg-crimson-500 text-crimson-400 hover:text-white border border-crimson-500/25 text-[11px] font-semibold transition">
+                  Sign Out
+                </button>
+              </div>
+              <div class="px-3.5 py-1.5 border-b border-white/[0.06] flex items-center gap-2">
+                <button onclick="document.getElementById('user-dropdown').classList.add('hidden'); switchView('${user.user_role === 'Job_Seeker' ? 'seeker' : 'recruiter'}')" class="flex-1 py-1.5 rounded-lg bg-[#141820] hover:bg-white/10 text-xs text-slate-200 font-medium transition">
+                  <i class="fa-regular fa-user mr-1.5 text-emerald-400"></i>My Workspace
+                </button>
+                <button onclick="document.getElementById('user-dropdown').classList.add('hidden'); openAuthModal('google')" class="flex-1 py-1.5 rounded-lg bg-[#141820] hover:bg-white/10 text-xs text-slate-200 font-medium transition">
+                  <i class="fa-brands fa-google mr-1.5 text-amber-400"></i>Switch
+                </button>
+              </div>
+              <div class="px-3.5 py-1.5">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-slate-500">Quick Switch Demo Accounts</p>
+              </div>
+              <div class="max-h-64 overflow-y-auto divide-y divide-white/[0.05]">
+                ${DB.Users.map(u => {
+                  const isCurrent = u.user_id === state.activeUserId;
+                  const sub = u.user_role === 'Job_Seeker'
+                    ? (DB.Job_Seekers.find(s => s.user_id === u.user_id)?.professional_headline || 'Job Seeker')
+                    : `${DB.Recruiters.find(r => r.user_id === u.user_id)?.job_title || 'Recruiter'} • ${getCompany(DB.Recruiters.find(r => r.user_id === u.user_id)?.company_id)?.company_name || ''}`;
+                  return `
+                    <button onclick="switchActiveUser(${u.user_id})" class="w-full px-3.5 py-2 text-left hover:bg-white/[0.04] flex items-center justify-between gap-2 transition ${isCurrent ? 'bg-emerald-500/[0.08]' : ''}">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs font-semibold text-white truncate">${u.first_name} ${u.last_name}</span>
+                          <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${u.user_role === 'Job_Seeker' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${u.user_role === 'Job_Seeker' ? 'Seeker' : 'Recruiter'}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate mt-0.5">${sub}</p>
+                      </div>
+                      ${isCurrent ? '<i class="fa-solid fa-check text-emerald-400 text-xs"></i>' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Desktop & Mobile nav colors
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-view') === state.currentView;
+        btn.className = `nav-btn relative z-10 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-2 ${active ? 'text-white' : 'text-slate-400 hover:text-slate-200'}`;
+      });
+
+      document.querySelectorAll('.m-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-mview') === state.currentView;
+        btn.className = `m-nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-white'}`;
+      });
+
+      requestAnimationFrame(updateNavIndicator);
+    }
+
+    function toggleUserDropdown() {
+      document.getElementById('user-dropdown')?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('user-dropdown');
+      const btn = document.getElementById('user-switcher-btn');
+      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) dd.classList.add('hidden');
+    });
+
+    function signOutUser() {
+      state.activeUserId = null;
+      renderApp();
+      showToast('Signed Out', 'You have been signed out of CareerOrbit.', 'amber');
+    }
+
+    // =========================================================================
+    // 3B. DUMMY AUTH MODAL (SIGN IN, CREATE ACCOUNT, CONTINUE WITH GOOGLE)
+    // =========================================================================
+    function openAuthModal(mode = 'signin') {
+      if (mode === 'google') {
+        renderGooglePickerModal();
+        return;
+      }
+
+      const isSignUp = mode === 'signup';
+      openModal(`
+        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-[#141820] border border-white/10 flex items-center justify-center">
+              <i class="fa-solid fa-compass text-emerald-400 text-sm"></i>
+            </div>
+            <div>
+              <h2 class="font-display text-base font-extrabold text-white">${isSignUp ? 'Create CareerOrbit Account' : 'Welcome back to CareerOrbit'}</h2>
+              <p class="text-[11px] text-slate-400">${isSignUp ? 'Inserts directly into live Users table' : 'Dummy auth — any email & password works'}</p>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#07080A] border border-white/[0.07] mt-4">
+          <button onclick="openAuthModal('signin')" class="py-2 rounded-lg text-xs font-semibold transition ${!isSignUp ? 'bg-[#141820] text-white border border-white/10' : 'text-slate-400 hover:text-white'}">Sign In</button>
+          <button onclick="openAuthModal('signup')" class="py-2 rounded-lg text-xs font-semibold transition ${isSignUp ? 'bg-[#141820] text-white border border-white/10' : 'text-slate-400 hover:text-white'}">Create Account</button>
+        </div>
+
+        <!-- Continue with Google Button -->
+        <button onclick="openAuthModal('google')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-[#07080A] font-semibold text-xs flex items-center justify-center gap-2.5 transition transform hover:-translate-y-0.5 shadow-lg">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="relative my-4 flex items-center justify-center">
+          <div class="border-t border-white/[0.08] w-full"></div>
+          <span class="bg-[#0E1116] px-3 text-[10px] font-mono uppercase text-slate-500 shrink-0">or with email</span>
+          <div class="border-t border-white/[0.08] w-full"></div>
+        </div>
+
+        ${!isSignUp ? `
+          <!-- Quick Fill Demo Chips -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-3">
+            <span class="text-[10px] font-mono text-slate-500">Quick fill:</span>
+            <button type="button" onclick="quickFillLogin('rahul@gmail.com', 'Job_Seeker')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-[11px] font-mono transition">Seeker: Rahul</button>
+            <button type="button" onclick="quickFillLogin('anjali@gmail.com', 'Recruiter')" class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/25 text-[11px] font-mono transition">Recruiter: Anjali</button>
+          </div>
+
+          <form onsubmit="handleDummySignIn(event)" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">Email Address</label>
+              <input type="email" id="auth-email" placeholder="rahul@gmail.com or any email" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">Password</label>
+              <input type="password" id="auth-password" value="demo1234" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3.5 py-2.5 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">Role (for custom emails)</label>
+              <select id="auth-role" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3.5 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                <option value="Job_Seeker">Job Seeker</option>
+                <option value="Recruiter">Recruiter</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs uppercase tracking-wider transition">
+              Sign In
+            </button>
+          </form>
+        ` : `
+          <form onsubmit="handleDummySignUp(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono text-slate-400 mb-1">First Name</label>
+                <input type="text" id="reg-first" placeholder="Aarav" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono text-slate-400 mb-1">Last Name</label>
+                <input type="text" id="reg-last" placeholder="Kulkarni" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">Email Address</label>
+              <input type="email" id="reg-email" placeholder="aarav@example.com" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-mono text-slate-400 mb-1">Password</label>
+                <input type="password" id="reg-pass" value="password123" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono text-slate-400 mb-1">Account Role</label>
+                <select id="reg-role" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                  <option value="Job_Seeker">Job Seeker</option>
+                  <option value="Recruiter">Recruiter</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs uppercase tracking-wider transition">
+              Create Account & Sign In
+            </button>
+          </form>
+        `}
+      `, 'max-w-md');
+    }
+
+    function quickFillLogin(email, role) {
+      document.getElementById('auth-email').value = email;
+      document.getElementById('auth-password').value = 'demo1234';
+      document.getElementById('auth-role').value = role;
+    }
+
+    function renderGooglePickerModal() {
+      const demoAccounts = [1, 2, 6, 7].map(id => DB.Users.find(u => u.user_id === id)).filter(Boolean);
+      openModal(`
+        <div id="google-picker-view">
+          <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+              <div>
+                <h2 class="font-display text-base font-bold text-white">Choose an account</h2>
+                <p class="text-[11px] text-slate-400">to continue to <span class="text-emerald-400 font-semibold">CareerOrbit</span></p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+
+          <div class="mt-4 divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-[#141820]/60 overflow-hidden">
+            ${demoAccounts.map(u => `
+              <button onclick="selectGoogleDemoAccount(${u.user_id})" class="w-full px-4 py-3 text-left hover:bg-white/[0.05] flex items-center justify-between gap-3 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                    ${u.first_name[0]}${u.last_name[0]}
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-white truncate">${u.first_name} ${u.last_name}</p>
+                    <p class="text-[11px] text-slate-400 truncate">${u.email}</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 ${u.user_role === 'Job_Seeker' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25' : 'bg-amber-500/10 text-amber-400 border border-amber-500/25'}">${u.user_role === 'Job_Seeker' ? 'Job Seeker' : 'Recruiter'}</span>
+              </button>
+            `).join('')}
+            <button onclick="selectGoogleDemoAccount(null)" class="w-full px-4 py-3 text-left hover:bg-white/[0.05] flex items-center gap-3 transition text-slate-300">
+              <div class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 text-xs">
+                <i class="fa-regular fa-user"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-white">Use another Google account</p>
+                <p class="text-[11px] text-slate-500">Sign in as a guest Google user</p>
+              </div>
+            </button>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between">
+            <button onclick="openAuthModal('signin')" class="text-xs text-slate-400 hover:text-white transition"><i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Email Sign In</button>
+            <span class="text-[10px] font-mono text-slate-500">Simulated OAuth 2.0</span>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function selectGoogleDemoAccount(userId) {
+      const box = document.getElementById('google-picker-view');
+      if (box) {
+        box.innerHTML = `
+          <div class="py-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto text-lg">
+              <i class="fa-solid fa-circle-notch fa-spin" id="google-spin-icon"></i>
+            </div>
+            <p class="text-sm font-semibold text-white" id="google-status-text">Verifying Google account...</p>
+            <p class="text-xs text-slate-500 font-mono">OAuth token handshake</p>
+          </div>
+        `;
+      }
+
+      setTimeout(() => {
+        let targetUser = userId ? DB.Users.find(u => u.user_id === userId) : null;
+        if (!targetUser) {
+          targetUser = registerLiveUser('Google', 'Guest', `guest.${Date.now().toString().slice(-3)}@gmail.com`, 'Job_Seeker');
+        }
+        const icon = document.getElementById('google-spin-icon');
+        const txt = document.getElementById('google-status-text');
+        if (icon) icon.className = 'fa-solid fa-check';
+        if (txt) txt.textContent = `Signed in as ${targetUser.first_name} ${targetUser.last_name}`;
+
+        setTimeout(() => {
+          state.activeUserId = targetUser.user_id;
+          closeModal();
+          renderApp();
+          showToast('Google Sign-In Successful', `Welcome, ${targetUser.first_name} ${targetUser.last_name} (${targetUser.user_role}).`, 'emerald');
+        }, 420);
+      }, 550);
+    }
+
+    function handleDummySignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const role = document.getElementById('auth-role').value;
+      let user = DB.Users.find(u => u.email.toLowerCase() === email);
+      if (!user) {
+        const namePart = email.split('@')[0].replace(/[^a-zA-Z]/g, ' ').trim() || 'Demo';
+        const first = namePart.charAt(0).toUpperCase() + namePart.slice(1, 14);
+        user = registerLiveUser(first, 'User', email, role);
+      }
+      state.activeUserId = user.user_id;
+      closeModal();
+      renderApp();
+      showToast('Signed In', `Welcome back, ${user.first_name} ${user.last_name}!`, 'emerald');
+    }
+
+    function handleDummySignUp(e) {
+      e.preventDefault();
+      const first = document.getElementById('reg-first').value.trim();
+      const last = document.getElementById('reg-last').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const role = document.getElementById('reg-role').value;
+      const user = registerLiveUser(first, last, email, role);
+      state.activeUserId = user.user_id;
+      closeModal();
+      renderApp();
+      showToast('Account Created', `Inserted ${first} ${last} (#${user.user_id}) into Users table.`, 'emerald');
+    }
+
+    function registerLiveUser(first, last, email, role) {
+      const nextUid = Math.max(0, ...DB.Users.map(u => u.user_id)) + 1;
+      const newUser = {
+        user_id: nextUid,
+        first_name: first,
+        last_name: last,
+        email: email,
+        phone_number: '987650' + String(1000 + nextUid),
+        user_role: role,
+        account_status: 'Active',
+        email_verified: true,
+        created_at: nowTimestamp()
+      };
+      DB.Users.push(newUser);
+
+      if (role === 'Job_Seeker') {
+        const nextSid = Math.max(0, ...DB.Job_Seekers.map(s => s.seeker_id)) + 1;
+        DB.Job_Seekers.push({
+          seeker_id: nextSid,
+          user_id: nextUid,
+          date_of_birth: '2001-06-15',
+          gender: 'Not Specified',
+          current_location: 'Mumbai',
+          professional_headline: 'Software Professional',
+          professional_summary: 'Registered via CareerOrbit live portal.',
+          experience_years: 2,
+          highest_qualification: 'Bachelors',
+          current_salary: 350000,
+          expected_salary: 550000,
+          availability_status: 'Available'
+        });
+        DB.Resumes.push({
+          resume_id: Math.max(0, ...DB.Resumes.map(r => r.resume_id)) + 1,
+          seeker_id: nextSid,
+          resume_title: `${first} ${last} Resume`,
+          file_name: `${first.toLowerCase()}_resume.pdf`,
+          file_url: `https://example.com/resumes/${first.toLowerCase()}.pdf`,
+          file_type: 'PDF',
+          file_size_kb: 240,
+          professional_summary: 'Primary resume generated on registration.',
+          experience_years: 2,
+          education_details: 'Bachelors Degree',
+          is_primary: true,
+          visibility_status: 'Visible',
+          uploaded_at: nowTimestamp()
+        });
+      } else {
+        const nextRid = Math.max(0, ...DB.Recruiters.map(r => r.recruiter_id)) + 1;
+        DB.Recruiters.push({
+          recruiter_id: nextRid,
+          user_id: nextUid,
+          company_id: 1,
+          job_title: 'Talent Partner',
+          department: 'Hiring',
+          work_email: email,
+          work_phone: '922340' + String(1000 + nextRid),
+          linkedin_url: 'https://linkedin.com',
+          recruiter_status: 'Active'
+        });
+      }
+      return newUser;
+    }
+
+    function switchActiveUser(userId) {
+      state.activeUserId = userId;
+      document.getElementById('user-dropdown').classList.add('hidden');
+      const user = getUser(userId);
+      if (user.user_role === 'Recruiter' && state.currentView === 'seeker') state.currentView = 'recruiter';
+      if (user.user_role === 'Job_Seeker' && state.currentView === 'recruiter') state.currentView = 'seeker';
+      renderApp();
+      showToast('Session Switched', `Active user: ${user.first_name} ${user.last_name} (${user.user_role})`, 'emerald');
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    // Notifications Drawer
+    function toggleNotificationsDrawer(force) {
+      const drawer = document.getElementById('notif-drawer');
+      const backdrop = document.getElementById('notif-drawer-backdrop');
+      const isOpen = !drawer.classList.contains('translate-x-full');
+      const shouldOpen = force !== undefined ? force : !isOpen;
+      if (shouldOpen) {
+        renderNotificationsList();
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function renderNotificationsList() {
+      const list = document.getElementById('notif-drawer-list');
+      const items = DB.Notifications
+        .filter(n => n.user_id === state.activeUserId)
+        .sort((a, b) => b.notification_id - a.notification_id);
+
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center py-12 text-slate-500 text-xs">No notifications for this account.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(n => `
+        <div onclick="markNotificationRead(${n.notification_id})" class="p-3.5 rounded-xl border transition cursor-pointer ${n.is_read ? 'bg-[#07080A]/60 border-white/[0.06] opacity-70' : 'bg-[#141820] border-emerald-500/30'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">${n.notification_type} • ${n.delivery_channel}</span>
+            ${!n.is_read ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>' : '<span class="text-[10px] font-mono text-slate-600">READ</span>'}
+          </div>
+          <h4 class="text-xs font-semibold text-white mt-2">${n.notification_title}</h4>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">${n.notification_message}</p>
+          <div class="flex items-center justify-between mt-2.5 text-[10px] font-mono text-slate-500">
+            <span>Priority: ${n.priority_level}</span>
+            <span>${n.sent_at}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function markNotificationRead(nid) {
+      const n = DB.Notifications.find(x => x.notification_id === nid);
+      if (n && !n.is_read) {
+        n.is_read = true;
+        renderHeaderState();
+        renderNotificationsList();
+      }
+    }
+
+    function markAllNotificationsRead() {
+      DB.Notifications.filter(n => n.user_id === state.activeUserId).forEach(n => n.is_read = true);
+      renderHeaderState();
+      renderNotificationsList();
+      showToast('Inbox Cleared', 'All notifications marked as read.', 'emerald');
+    }
+
+    // Universal Modal Controls
+    function openModal(html, maxWidthClass = 'max-w-2xl') {
+      const backdrop = document.getElementById('app-modal-backdrop');
+      const box = document.getElementById('app-modal-box');
+      box.className = `w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0E1116] border border-white/[0.11] shadow-2xl p-6 modal-spring`;
+      box.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal-backdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 4. VIEW 1: FIND JOBS (NAUKRI-STYLE LUXURY DISCOVERY)
+    // =========================================================================
+    function renderJobsView() {
+      const seeker = getSeeker();
+      const user = getUser();
+      const filteredJobs = getFilteredJobs();
+      const uniqueLocations = [...new Set(DB.Jobs.map(j => j.job_location))];
+
+      return `
+        <!-- Atmospheric Dark Architectural Hero -->
+        <section class="hero-architecture rounded-3xl border border-white/[0.09] p-6 sm:p-10 mb-8 stagger-in overflow-hidden">
+          <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#07080A]/80 border border-white/10 text-xs text-slate-300 mb-4">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span><strong class="text-white font-mono">${DB.Jobs.filter(j => j.job_status === 'Open').length}</strong> Verified Roles</span>
+              <span class="text-slate-600">•</span>
+              <span><strong class="text-white font-mono">${DB.Companies.length}</strong> Premier Employers</span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
+              Discover your next career milestone
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base mt-3 max-w-2xl mx-auto">
+              Curated opportunities across Technology, Finance, and Marketing with transparent compensation and real-time ATS tracking.
+            </p>
+
+            <!-- Unified Multi-Field Search Bar -->
+            <div class="mt-7 p-2 rounded-2xl bg-[#07080A]/90 border border-white/[0.12] shadow-2xl flex flex-col md:flex-row items-stretch md:items-center gap-2">
+              <div class="flex-1 flex items-center gap-2.5 px-3 py-2">
+                <i class="fa-solid fa-magnifying-glass text-emerald-400 text-sm"></i>
+                <input
+                  type="text"
+                  value="${state.filters.query}"
+                  oninput="updateFilter('query', this.value)"
+                  placeholder="Skills, designations, or companies (Python, SQL, TechNova...)"
+                  class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+                />
+              </div>
+              <div class="hidden md:block w-[1px] h-7 bg-white/10"></div>
+              <div class="md:w-44 flex items-center gap-2 px-3 py-2">
+                <i class="fa-solid fa-briefcase text-slate-500 text-xs"></i>
+                <select onchange="updateFilter('experience', this.value)" class="w-full bg-transparent text-sm text-slate-200 focus:outline-none cursor-pointer">
+                  <option value="" class="bg-[#0E1116]">Any Experience</option>
+                  <option value="0-2 Years" ${state.filters.experience === '0-2 Years' ? 'selected' : ''} class="bg-[#0E1116]">0-2 Years</option>
+                  <option value="1-2 Years" ${state.filters.experience === '1-2 Years' ? 'selected' : ''} class="bg-[#0E1116]">1-2 Years</option>
+                  <option value="1-3 Years" ${state.filters.experience === '1-3 Years' ? 'selected' : ''} class="bg-[#0E1116]">1-3 Years</option>
+                </select>
+              </div>
+              <div class="hidden md:block w-[1px] h-7 bg-white/10"></div>
+              <div class="md:w-40 flex items-center gap-2 px-3 py-2">
+                <i class="fa-solid fa-location-dot text-slate-500 text-xs"></i>
+                <input
+                  type="text"
+                  value="${state.filters.location}"
+                  oninput="updateFilter('location', this.value)"
+                  placeholder="City..."
+                  class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+                />
+              </div>
+              <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs uppercase tracking-wider transition">
+                Reset
+              </button>
+            </div>
+
+            <!-- Trending Skill Pills -->
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">Trending:</span>
+              ${['Python', 'SQL', 'JavaScript', 'Financial Analysis', 'Accounting', 'SEO', 'Digital Marketing'].map(skill => {
+                const active = state.filters.query.toLowerCase() === skill.toLowerCase();
+                return `
+                  <button onclick="quickSkillSearch('${skill}')" class="px-3 py-1 rounded-full text-xs font-medium transition border ${active ? 'bg-emerald-500 text-[#07080A] border-emerald-400 font-semibold' : 'bg-[#07080A]/75 text-slate-300 border-white/10 hover:border-emerald-500/40 hover:text-white'}">
+                    ${skill}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Main 2-Column Discovery Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Filter Sidebar -->
+          <aside class="lg:col-span-3 obsidian-panel rounded-2xl p-5 space-y-5 sticky top-20">
+            <div class="flex items-center justify-between pb-3 border-b border-white/[0.07]">
+              <h2 class="text-xs font-mono uppercase tracking-wider text-white font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-emerald-400"></i> Filters
+              </h2>
+              <button onclick="resetAllFilters()" class="text-xs text-slate-400 hover:text-emerald-400 transition">Clear all</button>
+            </div>
+
+            <!-- Categories -->
+            <div>
+              <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">Department</h3>
+              <div class="space-y-2">
+                ${DB.Categories.map(cat => {
+                  const count = DB.Jobs.filter(j => j.category_id === cat.category_id).length;
+                  const checked = state.filters.categories.includes(cat.category_id);
+                  return `
+                    <label class="flex items-center justify-between text-xs text-slate-300 hover:text-white cursor-pointer">
+                      <span class="flex items-center gap-2.5">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleArrayFilter('categories', ${cat.category_id})" class="rounded border-white/20 bg-[#141820] text-emerald-500 focus:ring-0" />
+                        <span>${cat.category_name}</span>
+                      </span>
+                      <span class="text-[11px] font-mono text-slate-500">${count}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Job Type -->
+            <div class="pt-4 border-t border-white/[0.07]">
+              <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">Job Type</h3>
+              <div class="space-y-2">
+                ${DB.Job_Types.map(jt => {
+                  const count = DB.Jobs.filter(j => j.job_type === jt.type_name).length;
+                  const checked = state.filters.jobTypes.includes(jt.type_name);
+                  return `
+                    <label class="flex items-center justify-between text-xs text-slate-300 hover:text-white cursor-pointer">
+                      <span class="flex items-center gap-2.5">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleArrayFilter('jobTypes', '${jt.type_name}')" class="rounded border-white/20 bg-[#141820] text-emerald-500 focus:ring-0" />
+                        <span>${jt.type_name}</span>
+                      </span>
+                      <span class="text-[11px] font-mono text-slate-500">${count}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Minimum CTC Slider -->
+            <div class="pt-4 border-t border-white/[0.07]">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Min Package</h3>
+                <span class="text-xs font-mono font-semibold text-emerald-400">₹${state.filters.minSalaryLPA} LPA+</span>
+              </div>
+              <input type="range" min="0" max="6" step="0.5" value="${state.filters.minSalaryLPA}" oninput="updateFilter('minSalaryLPA', Number(this.value))" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-600 mt-1">
+                <span>₹0L</span><span>₹3L</span><span>₹6L</span>
+              </div>
+            </div>
+
+            <!-- Location -->
+            <div class="pt-4 border-t border-white/[0.07]">
+              <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">Location</h3>
+              <div class="space-y-2">
+                ${uniqueLocations.map(loc => {
+                  const checked = state.filters.locations.includes(loc);
+                  return `
+                    <label class="flex items-center gap-2.5 text-xs text-slate-300 hover:text-white cursor-pointer">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleArrayFilter('locations', '${loc}')" class="rounded border-white/20 bg-[#141820] text-emerald-500 focus:ring-0" />
+                      <span>${loc}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Job Feed -->
+          <div class="lg:col-span-9 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+              <p class="text-xs text-slate-400">
+                Showing <strong class="text-white font-mono">${filteredJobs.length}</strong> of <strong class="text-white font-mono">${DB.Jobs.length}</strong> roles
+                ${seeker ? `<span class="text-emerald-400 ml-2">• Curated for ${user.first_name} (${seeker.professional_headline})</span>` : ''}
+              </p>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="text-slate-500">Sort:</span>
+                <select onchange="updateFilter('sortBy', this.value)" class="rounded-lg bg-[#0E1116] border border-white/10 px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none">
+                  <option value="latest" ${state.filters.sortBy === 'latest' ? 'selected' : ''}>Latest Posted</option>
+                  <option value="salary_desc" ${state.filters.sortBy === 'salary_desc' ? 'selected' : ''}>Highest Salary</option>
+                  <option value="vacancies" ${state.filters.sortBy === 'vacancies' ? 'selected' : ''}>Most Vacancies</option>
+                </select>
+              </div>
+            </div>
+
+            ${filteredJobs.length === 0 ? `
+              <div class="obsidian-panel rounded-2xl p-12 text-center">
+                <i class="fa-regular fa-folder-open text-3xl text-slate-600 mb-3"></i>
+                <h3 class="text-sm font-bold text-white">No roles match your current filters</h3>
+                <p class="text-xs text-slate-400 mt-1">Adjust the salary range or clear active checkboxes.</p>
+                <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl bg-emerald-500 text-[#07080A] font-bold text-xs">Reset Filters</button>
+              </div>
+            ` : filteredJobs.map((job, idx) => renderJobCard(job, idx)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJobCard(job, idx) {
+      const company = getCompany(job.company_id);
+      const category = getCategory(job.category_id);
+      const rating = getCompanyRating(job.company_id);
+      const seeker = getSeeker();
+      const isSaved = seeker ? DB.Saved_Jobs.some(s => s.seeker_id === seeker.seeker_id && s.job_id === job.job_id && s.saved_status === 'Active') : false;
+      const existingApp = seeker ? DB.Applications.find(a => a.seeker_id === seeker.seeker_id && a.job_id === job.job_id) : null;
+      const skills = job.required_skills.split(',').map(s => s.trim());
+
+      return `
+        <article style="animation-delay: ${idx * 55}ms" class="stagger-in spotlight-card spotlight-card-lift rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div onclick="openCompanyDetailModal(${company.company_id})" class="w-12 h-12 rounded-xl bg-[#141820] border border-white/10 flex items-center justify-center text-emerald-400 text-lg shrink-0 cursor-pointer hover:border-emerald-500/40 transition">
+                <i class="fa-solid ${company.icon}"></i>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 onclick="openJobDrawer(${job.job_id})" class="font-display text-lg font-bold text-white hover:text-emerald-400 transition cursor-pointer">
+                    ${job.job_title}
+                  </h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${statusBadgeClass(job.job_status)}">${job.job_status}</span>
+                  ${existingApp ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${statusBadgeClass(existingApp.application_status)}"><i class="fa-solid fa-check mr-1"></i>${existingApp.application_status}</span>` : ''}
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                  <button onclick="openCompanyDetailModal(${company.company_id})" class="font-semibold text-slate-200 hover:text-emerald-400 transition">${company.company_name}</button>
+                  <span class="inline-flex items-center gap-1 text-amber-400 font-mono font-semibold"><i class="fa-solid fa-star text-[10px]"></i> ${rating.avg}</span>
+                  <span class="text-slate-600">(${rating.count})</span>
+                  <span class="text-slate-700">•</span>
+                  <span class="text-slate-400">${category.category_name}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-start">
+              <button onclick="toggleSaveJob(${job.job_id}, this)" class="px-3 py-2 rounded-xl border text-xs font-medium transition flex items-center gap-1.5 ${isSaved ? 'bg-amber-500/10 border-amber-500/35 text-amber-400' : 'bg-[#141820] border-white/[0.08] text-slate-300 hover:border-white/20 hover:text-white'}">
+                <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i>
+                <span>${isSaved ? 'Saved' : 'Save'}</span>
+              </button>
+              <button onclick="openJobDrawer(${job.job_id})" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs transition">
+                ${existingApp ? 'View Status' : 'Quick Apply'}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-white/[0.06] text-xs">
+            <div class="flex items-center gap-2 text-slate-300">
+              <i class="fa-solid fa-briefcase text-slate-500 w-3.5"></i>
+              <span>${job.experience_required}</span>
+            </div>
+            <div class="flex items-center gap-2 text-emerald-400 font-mono font-semibold">
+              <i class="fa-solid fa-indian-rupee-sign text-emerald-500 w-3.5"></i>
+              <span>${formatLPA(job.salary_min)} - ${formatLPA(job.salary_max)}</span>
+            </div>
+            <div class="flex items-center gap-2 text-slate-300">
+              <i class="fa-solid fa-location-dot text-slate-500 w-3.5"></i>
+              <span>${job.job_location}</span>
+            </div>
+            <div class="flex items-center gap-2 text-slate-300">
+              <i class="fa-regular fa-clock text-slate-500 w-3.5"></i>
+              <span>${job.job_type} • ${job.vacancies} Open</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 mt-3 line-clamp-2 leading-relaxed">${job.job_description}</p>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-4">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${skills.map(sk => `<span class="px-2.5 py-1 rounded-lg bg-[#141820] border border-white/[0.07] text-[11px] font-mono text-slate-300">${sk}</span>`).join('')}
+            </div>
+            <span class="text-[11px] font-mono text-slate-500">Deadline: <span class="text-slate-300">${job.application_deadline}</span></span>
+          </div>
+        </article>
+      `;
+    }
+
+    function getFilteredJobs() {
+      let list = DB.Jobs.filter(job => {
+        const comp = getCompany(job.company_id);
+        const cat = getCategory(job.category_id);
+        if (state.filters.query) {
+          const q = state.filters.query.toLowerCase();
+          if (
+            !job.job_title.toLowerCase().includes(q) &&
+            !job.required_skills.toLowerCase().includes(q) &&
+            !comp.company_name.toLowerCase().includes(q) &&
+            !cat.category_name.toLowerCase().includes(q)
+          ) return false;
+        }
+        if (state.filters.location && !job.job_location.toLowerCase().includes(state.filters.location.toLowerCase())) return false;
+        if (state.filters.experience && job.experience_required !== state.filters.experience) return false;
+        if (state.filters.categories.length && !state.filters.categories.includes(job.category_id)) return false;
+        if (state.filters.jobTypes.length && !state.filters.jobTypes.includes(job.job_type)) return false;
+        if (state.filters.locations.length && !state.filters.locations.includes(job.job_location)) return false;
+        if (state.filters.minSalaryLPA > 0 && job.salary_max < state.filters.minSalaryLPA * 100000) return false;
+        return true;
+      });
+
+      if (state.filters.sortBy === 'salary_desc') list.sort((a, b) => b.salary_max - a.salary_max);
+      else if (state.filters.sortBy === 'vacancies') list.sort((a, b) => b.vacancies - a.vacancies);
+      else list.sort((a, b) => b.job_id - a.job_id);
+      return list;
+    }
+
+    function updateFilter(key, val) {
+      state.filters[key] = val;
+      renderApp();
+    }
+
+    function quickSkillSearch(skill) {
+      state.filters.query = state.filters.query.toLowerCase() === skill.toLowerCase() ? '' : skill;
+      renderApp();
+    }
+
+    function toggleArrayFilter(key, val) {
+      const idx = state.filters[key].indexOf(val);
+      if (idx > -1) state.filters[key].splice(idx, 1);
+      else state.filters[key].push(val);
+      renderApp();
+    }
+
+    function resetAllFilters() {
+      state.filters = { query: '', location: '', experience: '', categories: [], jobTypes: [], locations: [], minSalaryLPA: 0, sortBy: 'latest' };
+      renderApp();
+    }
+
+    function toggleSaveJob(jobId, btnEl) {
+      const user = getUser();
+      if (!user) {
+        showToast('Sign In Required', 'Sign in or Continue with Google to save jobs.', 'amber');
+        openAuthModal('signin');
+        return;
+      }
+      const seeker = getSeeker();
+      if (!seeker) {
+        showToast('Recruiter Mode', 'Switch to a Job Seeker in the top bar to bookmark roles.', 'amber');
+        return;
+      }
+      if (btnEl) {
+        btnEl.classList.add('bookmark-pop');
+      }
+      const existing = DB.Saved_Jobs.find(s => s.seeker_id === seeker.seeker_id && s.job_id === jobId);
+      const job = getJob(jobId);
+      if (existing) {
+        existing.saved_status = existing.saved_status === 'Active' ? 'Removed' : 'Active';
+        showToast(existing.saved_status === 'Active' ? 'Job Saved' : 'Bookmark Removed', `${job.job_title} updated in Saved_Jobs.`, 'emerald');
+      } else {
+        const nextId = Math.max(0, ...DB.Saved_Jobs.map(s => s.saved_job_id)) + 1;
+        DB.Saved_Jobs.push({
+          saved_job_id: nextId,
+          seeker_id: seeker.seeker_id,
+          job_id: jobId,
+          saved_date: nowTimestamp(),
+          reminder_date: '2026-12-28',
+          notes: 'Bookmarked from CareerOrbit.',
+          priority_level: 'High',
+          notification_enabled: true,
+          saved_status: 'Active'
+        });
+        showToast('Job Saved', `Inserted #${nextId} into Saved_Jobs.`, 'emerald');
+      }
+      setTimeout(() => renderApp(), 180);
+    }
+
+    // =========================================================================
+    // 5. JOB DETAIL & QUICK APPLY SLIDE-OVER DRAWER
+    // =========================================================================
+    function openJobDrawer(jobId) {
+      const job = getJob(jobId);
+      const company = getCompany(job.company_id);
+      const recruiter = DB.Recruiters.find(r => r.recruiter_id === job.recruiter_id);
+      const recUser = getUser(recruiter.user_id);
+      const rating = getCompanyRating(job.company_id);
+      const user = getUser();
+      const seeker = getSeeker();
+      const seekerResumes = seeker ? DB.Resumes.filter(r => r.seeker_id === seeker.seeker_id) : [];
+      const existingApp = seeker ? DB.Applications.find(a => a.seeker_id === seeker.seeker_id && a.job_id === job.job_id) : null;
+
+      document.getElementById('job-drawer-content').innerHTML = `
+        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <span class="text-xs font-mono text-slate-500">Jobs.job_id = <strong class="text-emerald-400">#${job.job_id}</strong></span>
+          <button onclick="closeJobDrawer()" class="w-8 h-8 rounded-lg bg-[#141820] hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="mt-5 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-[#141820] border border-white/10 flex items-center justify-center text-emerald-400 text-lg shrink-0">
+            <i class="fa-solid ${company.icon}"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-white">${job.job_title}</h2>
+            <p class="text-sm text-slate-300 font-medium mt-0.5">${company.company_name} <span class="text-amber-400 font-mono text-xs ml-2"><i class="fa-solid fa-star text-[10px]"></i> ${rating.avg}</span></p>
+            <p class="text-xs text-slate-500 mt-1">${job.job_location} • ${job.job_type} • Posted ${job.posted_at.split(' ')[0]}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-6">
+          <div class="p-3.5 rounded-xl bg-[#141820] border border-white/[0.07]">
+            <p class="text-[10px] font-mono uppercase text-slate-500">Annual CTC</p>
+            <p class="text-sm font-mono font-bold text-emerald-400 mt-1">${formatLPA(job.salary_min)} - ${formatLPA(job.salary_max)}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#141820] border border-white/[0.07]">
+            <p class="text-[10px] font-mono uppercase text-slate-500">Experience</p>
+            <p class="text-sm font-semibold text-white mt-1">${job.experience_required}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#141820] border border-white/[0.07]">
+            <p class="text-[10px] font-mono uppercase text-slate-500">Qualification</p>
+            <p class="text-xs font-semibold text-white mt-1">${job.qualification_required}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#141820] border border-white/[0.07]">
+            <p class="text-[10px] font-mono uppercase text-slate-500">Vacancies / Deadline</p>
+            <p class="text-xs font-mono font-semibold text-amber-400 mt-1">${job.vacancies} Open • ${job.application_deadline}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 space-y-4">
+          <div>
+            <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2">Role Overview</h3>
+            <p class="text-xs text-slate-300 leading-relaxed bg-[#141820] p-4 rounded-xl border border-white/[0.07]">${job.job_description}</p>
+          </div>
+
+          <div>
+            <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2">Required Skills</h3>
+            <div class="flex flex-wrap gap-2">
+              ${job.required_skills.split(',').map(s => `<span class="px-2.5 py-1 rounded-lg bg-[#141820] border border-white/10 text-xs font-mono text-slate-200">${s.trim()}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#141820] border border-white/[0.07] flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-mono uppercase text-slate-500">Hiring Lead</p>
+              <p class="text-sm font-semibold text-white mt-0.5">${recUser.first_name} ${recUser.last_name}</p>
+              <p class="text-xs text-slate-400">${recruiter.job_title} • ${recruiter.department}</p>
+            </div>
+            <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">Verified</span>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-white/[0.08]">
+          ${!user ? `
+            <div class="p-5 rounded-2xl bg-[#141820] border border-white/[0.09] text-center space-y-3">
+              <p class="text-sm font-bold text-white">Sign in to apply for ${job.job_title}</p>
+              <p class="text-xs text-slate-400">One-click demo sign-in or Continue with Google.</p>
+              <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                <button onclick="closeJobDrawer(); openAuthModal('signin')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs transition">Sign In</button>
+                <button onclick="closeJobDrawer(); openAuthModal('google')" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#07080A] font-semibold text-xs transition flex items-center justify-center gap-2">
+                  <i class="fa-brands fa-google"></i> Continue with Google
+                </button>
+              </div>
+            </div>
+          ` : !seeker ? `
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs">
+              Signed in as <strong>${user.first_name} ${user.last_name}</strong> (Recruiter). Switch to a Job Seeker in the top bar to apply.
+            </div>
+          ` : existingApp ? `
+            <div class="p-5 rounded-2xl bg-emerald-500/[0.08] border border-emerald-500/25">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-emerald-400">Application Submitted (#${existingApp.application_id})</h4>
+                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border ${statusBadgeClass(existingApp.application_status)}">${existingApp.application_status}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-2 font-mono">Applied: ${existingApp.application_date} • Expected: ${formatLPA(existingApp.expected_salary)}</p>
+              ${existingApp.recruiter_feedback ? `<p class="text-xs text-slate-300 mt-2 p-2.5 rounded-lg bg-[#07080A] border border-white/[0.07]"><strong>Feedback:</strong> ${existingApp.recruiter_feedback}</p>` : ''}
+              <button onclick="closeJobDrawer(); switchView('seeker')" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs transition">
+                Track Audit Timeline in My Dashboard
+              </button>
+            </div>
+          ` : `
+            <form onsubmit="submitJobApplication(event, ${job.job_id})" class="space-y-4">
+              <h3 class="text-sm font-bold text-white">Quick Apply as ${user.first_name} ${user.last_name}</h3>
+              <div>
+                <label class="block text-[11px] font-mono text-slate-400 mb-1">Resume (Resumes table)</label>
+                <select id="apply-resume-url" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">
+                  ${seekerResumes.map(r => `<option value="${r.file_url}">${r.resume_title} (${r.file_name})</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-mono text-slate-400 mb-1">Expected CTC (₹ / yr)</label>
+                  <input type="number" id="apply-expected-salary" value="${seeker.expected_salary}" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white focus:border-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono text-slate-400 mb-1">Notice Period (Days)</label>
+                  <input type="number" id="apply-notice-days" value="15" min="0" max="90" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white focus:border-emerald-500 focus:outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono text-slate-400 mb-1">Cover Letter</label>
+                <textarea id="apply-cover-letter" rows="3" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none">I am interested in the ${job.job_title} role at ${company.company_name} and bring relevant experience as a ${seeker.professional_headline}.</textarea>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs uppercase tracking-wider transition">
+                Submit Application
+              </button>
+            </form>
+          `}
+        </div>
+      `;
+
+      document.getElementById('job-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('job-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeJobDrawer() {
+      document.getElementById('job-drawer').classList.add('translate-x-full');
+      document.getElementById('job-drawer-backdrop').classList.add('hidden');
+    }
+
+    function submitJobApplication(e, jobId) {
+      e.preventDefault();
+      const seeker = getSeeker();
+      const user = getUser();
+      const job = getJob(jobId);
+      const company = getCompany(job.company_id);
+      const recruiter = DB.Recruiters.find(r => r.recruiter_id === job.recruiter_id);
+      const ts = nowTimestamp();
+
+      const newAppId = Math.max(0, ...DB.Applications.map(a => a.application_id)) + 1;
+      DB.Applications.push({
+        application_id: newAppId,
+        job_id: jobId,
+        seeker_id: seeker.seeker_id,
+        application_date: ts,
+        application_status: 'Pending',
+        cover_letter: document.getElementById('apply-cover-letter').value,
+        resume_url: document.getElementById('apply-resume-url').value,
+        expected_salary: Number(document.getElementById('apply-expected-salary').value),
+        notice_period_days: Number(document.getElementById('apply-notice-days').value),
+        recruiter_feedback: null,
+        interview_required: false,
+        application_source: 'Website'
+      });
+
+      const newHistId = Math.max(0, ...DB.Application_Status_History.map(h => h.history_id)) + 1;
+      DB.Application_Status_History.push({
+        history_id: newHistId,
+        application_id: newAppId,
+        changed_by: recruiter.user_id,
+        previous_status: null,
+        new_status: 'Pending',
+        change_reason: 'Candidate submitted a new job application.',
+        change_source: 'System',
+        remarks: 'Application received successfully.',
+        notification_sent: true,
+        change_date: ts
+      });
+
+      const nextNotif = Math.max(0, ...DB.Notifications.map(n => n.notification_id)) + 1;
+      DB.Notifications.push(
+        { notification_id: nextNotif, user_id: user.user_id, application_id: newAppId, notification_title: 'Application Submitted', notification_message: `Your application for ${job.job_title} at ${company.company_name} has been submitted.`, notification_type: 'Application', delivery_channel: 'In-App', is_read: false, priority_level: 'Medium', notification_status: 'Sent', sent_at: ts },
+        { notification_id: nextNotif + 1, user_id: recruiter.user_id, application_id: newAppId, notification_title: 'Candidate Application Received', notification_message: `${user.first_name} ${user.last_name} applied for ${job.job_title}.`, notification_type: 'Application', delivery_channel: 'In-App', is_read: false, priority_level: 'Medium', notification_status: 'Sent', sent_at: ts }
+      );
+
+      closeJobDrawer();
+      renderApp();
+      showToast('Application Submitted', `Inserted #${newAppId} into Applications & Status History.`, 'emerald');
+    }
+
+    // =========================================================================
+    // 6. VIEW 2: COMPANIES & REVIEWS
+    // =========================================================================
+    function renderCompaniesView() {
+      return `
+        <div class="mb-7 stagger-in flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Verified Employers</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">Companies & Culture Reviews</h1>
+            <p class="text-sm text-slate-400 mt-1">Transparent ratings aggregated directly from <span class="font-mono text-slate-300">Company_Reviews</span>.</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl obsidian-panel text-xs font-mono text-slate-300">
+            <strong class="text-amber-400">${DB.Company_Reviews.length}</strong> Published Reviews
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${DB.Companies.map((comp, idx) => {
+            const rating = getCompanyRating(comp.company_id);
+            const openJobs = DB.Jobs.filter(j => j.company_id === comp.company_id && j.job_status === 'Open');
+            const reviews = DB.Company_Reviews.filter(r => r.company_id === comp.company_id);
+            const avgEnv = reviews.length ? (reviews.reduce((a, b) => a + Number(b.work_environment_rating), 0) / reviews.length).toFixed(1) : '4.0';
+            const avgMgmt = reviews.length ? (reviews.reduce((a, b) => a + Number(b.management_rating), 0) / reviews.length).toFixed(1) : '4.0';
+            const avgPay = reviews.length ? (reviews.reduce((a, b) => a + Number(b.salary_benefits_rating), 0) / reviews.length).toFixed(1) : '4.0';
+
+            return `
+              <div style="animation-delay: ${idx * 70}ms" class="stagger-in spotlight-card spotlight-card-lift rounded-2xl flex flex-col justify-between">
+                <!-- Moody Architectural Company Banner -->
+                <div>
+                  <div class="h-24 w-full relative overflow-hidden border-b border-white/[0.06]" style="background: linear-gradient(180deg, rgba(7,8,10,0.45) 0%, rgba(14,17,22,0.98) 100%), url('${comp.banner}'); background-size: cover; background-position: center;">
+                    <div class="absolute bottom-3 left-5 right-5 flex items-end justify-between">
+                      <div class="w-11 h-11 rounded-xl bg-[#07080A] border border-white/15 flex items-center justify-center text-emerald-400 text-base shadow-lg">
+                        <i class="fa-solid ${comp.icon}"></i>
+                      </div>
+                      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#07080A]/90 border border-amber-500/30 text-amber-400 font-mono font-bold text-xs">
+                        <i class="fa-solid fa-star text-[10px]"></i> ${rating.avg} <span class="text-slate-500 font-normal">(${rating.count})</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="p-5">
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="font-display text-base font-bold text-white">${comp.company_name}</h3>
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${statusBadgeClass(comp.company_status)}">${comp.company_status}</span>
+                    </div>
+                    <p class="text-xs text-emerald-400 mt-0.5">${comp.industry}</p>
+                    <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">${comp.description}</p>
+
+                    <!-- Rating Breakdown Bars -->
+                    <div class="mt-4 pt-4 border-t border-white/[0.06] space-y-2 text-[11px]">
+                      ${[
+                        { label: 'Work Culture', val: avgEnv },
+                        { label: 'Management', val: avgMgmt },
+                        { label: 'Pay & Benefits', val: avgPay }
+                      ].map(m => `
+                        <div class="flex items-center gap-2">
+                          <span class="w-24 text-slate-400">${m.label}</span>
+                          <div class="flex-1 h-1.5 rounded-full bg-[#141820] overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full" style="width: ${(Number(m.val) / 5) * 100}%"></div>
+                          </div>
+                          <span class="font-mono text-slate-300 w-7 text-right">${m.val}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 mt-4 text-[11px] font-mono text-slate-500">
+                      <span>${comp.headquarters_location}</span>
+                      <span>•</span>
+                      <span>${comp.company_size} emp</span>
+                      <span>•</span>
+                      <span>Est. ${comp.founded_year}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-5 py-3.5 border-t border-white/[0.06] bg-[#141820]/40 flex items-center justify-between">
+                  <span class="text-xs font-mono text-emerald-400 font-semibold">${openJobs.length} Open Role${openJobs.length !== 1 ? 's' : ''}</span>
+                  <button onclick="openCompanyDetailModal(${comp.company_id})" class="px-3.5 py-1.5 rounded-lg bg-[#141820] hover:bg-emerald-500 text-slate-200 hover:text-[#07080A] border border-white/10 font-semibold text-xs transition">
+                    Reviews & Roles
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openCompanyDetailModal(companyId) {
+      const comp = getCompany(companyId);
+      const rating = getCompanyRating(companyId);
+      const openJobs = DB.Jobs.filter(j => j.company_id === companyId);
+      const reviews = DB.Company_Reviews.filter(r => r.company_id === companyId);
+      const user = getUser();
+      const seeker = getSeeker();
+
+      openModal(`
+        <div class="flex items-start justify-between gap-4 pb-4 border-b border-white/[0.08]">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#141820] border border-white/10 flex items-center justify-center text-emerald-400 text-lg">
+              <i class="fa-solid ${comp.icon}"></i>
+            </div>
+            <div>
+              <h2 class="font-display text-lg font-extrabold text-white">${comp.company_name}</h2>
+              <p class="text-xs text-slate-400">${comp.industry} • ${comp.headquarters_location} • <span class="text-amber-400 font-mono"><i class="fa-solid fa-star text-[10px]"></i> ${rating.avg}</span></p>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="mt-5">
+          <h3 class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-2.5">Open Positions (${openJobs.length})</h3>
+          <div class="space-y-2">
+            ${openJobs.map(j => `
+              <div class="p-3 rounded-xl bg-[#141820] border border-white/[0.07] flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-semibold text-white">${j.job_title}</p>
+                  <p class="text-xs text-slate-400">${j.job_location} • <span class="font-mono text-emerald-400">${formatLPA(j.salary_min)} - ${formatLPA(j.salary_max)}</span></p>
+                </div>
+                <button onclick="closeModal(); openJobDrawer(${j.job_id})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-[#07080A] font-bold text-xs">Apply</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <h3 class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">Published Reviews (${reviews.length})</h3>
+          <div class="space-y-2.5">
+            ${reviews.map(rev => {
+              const s = DB.Job_Seekers.find(x => x.seeker_id === rev.seeker_id);
+              const u = s ? getUser(s.user_id) : null;
+              const author = rev.is_anonymous ? 'Anonymous' : `${u?.first_name} ${u?.last_name}`;
+              return `
+                <div class="p-3.5 rounded-xl bg-[#141820] border border-white/[0.07]">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold text-white">${rev.review_title}</h4>
+                    <span class="font-mono text-xs text-amber-400 font-bold"><i class="fa-solid fa-star text-[10px] mr-1"></i>${rev.overall_rating}</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1 leading-relaxed">${rev.review_description}</p>
+                  <div class="flex items-center justify-between mt-2 text-[10px] font-mono text-slate-500">
+                    <span>${author} (${rev.employment_status})</span>
+                    <span>Env ${rev.work_environment_rating} • Mgmt ${rev.management_rating} • Pay ${rev.salary_benefits_rating}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${!user ? `
+          <div class="mt-6 pt-5 border-t border-white/[0.08] flex items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">Sign in to publish a verified review for ${comp.company_name}.</p>
+            <button onclick="openAuthModal('signin')" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#07080A] font-bold text-xs shrink-0">Sign In</button>
+          </div>
+        ` : seeker ? `
+          <form onsubmit="submitCompanyReview(event, ${comp.company_id})" class="mt-6 pt-5 border-t border-white/[0.08] space-y-3">
+            <h3 class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Write a Review</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div><label class="block text-[10px] font-mono text-slate-400 mb-1">Overall</label><input type="number" step="0.5" min="1" max="5" value="4.5" id="rev-overall" required class="w-full rounded-lg bg-[#141820] border border-white/10 px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] font-mono text-slate-400 mb-1">Culture</label><input type="number" step="0.5" min="1" max="5" value="4.5" id="rev-env" required class="w-full rounded-lg bg-[#141820] border border-white/10 px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] font-mono text-slate-400 mb-1">Management</label><input type="number" step="0.5" min="1" max="5" value="4.0" id="rev-mgmt" required class="w-full rounded-lg bg-[#141820] border border-white/10 px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] font-mono text-slate-400 mb-1">Salary</label><input type="number" step="0.5" min="1" max="5" value="4.0" id="rev-pay" required class="w-full rounded-lg bg-[#141820] border border-white/10 px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+            </div>
+            <input type="text" id="rev-title" placeholder="Review headline..." required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" />
+            <textarea id="rev-desc" rows="2" placeholder="Describe your experience..." required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white"></textarea>
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer"><input type="checkbox" id="rev-anon" class="rounded bg-[#141820] border-white/20 text-emerald-500" /> Post anonymously</label>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs">Publish Review</button>
+            </div>
+          </form>
+        ` : ''}
+      `, 'max-w-3xl');
+    }
+
+    function submitCompanyReview(e, companyId) {
+      e.preventDefault();
+      const seeker = getSeeker();
+      const app = DB.Applications.find(a => a.seeker_id === seeker.seeker_id && getJob(a.job_id)?.company_id === companyId) || DB.Applications[0];
+      const nextId = Math.max(0, ...DB.Company_Reviews.map(r => r.review_id)) + 1;
+      DB.Company_Reviews.push({
+        review_id: nextId,
+        company_id: companyId,
+        seeker_id: seeker.seeker_id,
+        application_id: app.application_id,
+        overall_rating: Number(document.getElementById('rev-overall').value),
+        work_environment_rating: Number(document.getElementById('rev-env').value),
+        management_rating: Number(document.getElementById('rev-mgmt').value),
+        salary_benefits_rating: Number(document.getElementById('rev-pay').value),
+        review_title: document.getElementById('rev-title').value,
+        review_description: document.getElementById('rev-desc').value,
+        employment_status: 'Applicant',
+        review_date: nowTimestamp(),
+        is_anonymous: document.getElementById('rev-anon').checked,
+        review_status: 'Published'
+      });
+      openCompanyDetailModal(companyId);
+      renderApp();
+      showToast('Review Published', `Inserted #${nextId} into Company_Reviews.`, 'emerald');
+    }
+
+    // =========================================================================
+    // 7. VIEW 3: MY DASHBOARD (JOB SEEKER)
+    // =========================================================================
+    function renderSeekerDashboardView() {
+      const user = getUser();
+      const seeker = getSeeker();
+      if (!user) {
+        return `
+          <div class="obsidian-panel rounded-2xl p-10 text-center max-w-lg mx-auto my-10 stagger-in">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mx-auto mb-4 text-lg">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <h2 class="font-display text-xl font-bold text-white">Sign in to view My Dashboard</h2>
+            <p class="text-xs text-slate-400 mt-2">Track your applications, scheduled interviews, resumes, and job alerts.</p>
+            <div class="mt-6 flex flex-col sm:flex-row justify-center gap-2.5">
+              <button onclick="openAuthModal('signin')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs transition">Sign In with Email</button>
+              <button onclick="openAuthModal('google')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#07080A] font-semibold text-xs transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-google"></i> Continue with Google
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      if (!seeker) {
+        return `
+          <div class="obsidian-panel rounded-2xl p-10 text-center max-w-xl mx-auto my-8 stagger-in">
+            <i class="fa-solid fa-user-tie text-3xl text-emerald-400 mb-3"></i>
+            <h2 class="font-display text-xl font-bold text-white">Switch to a Job Seeker Profile</h2>
+            <p class="text-xs text-slate-400 mt-2">Active session is <strong class="text-white">${user.first_name} ${user.last_name}</strong> (Recruiter). Select a candidate below to inspect their dashboard.</p>
+            <div class="mt-5 flex flex-wrap justify-center gap-2">
+              ${DB.Users.filter(u => u.user_role === 'Job_Seeker').map(u => `
+                <button onclick="switchActiveUser(${u.user_id})" class="px-3.5 py-2 rounded-xl bg-[#141820] hover:bg-emerald-500 text-slate-200 hover:text-[#07080A] border border-white/10 text-xs font-semibold transition">${u.first_name} ${u.last_name}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const myApps = DB.Applications.filter(a => a.seeker_id === seeker.seeker_id);
+      const mySaved = DB.Saved_Jobs.filter(s => s.seeker_id === seeker.seeker_id && s.saved_status === 'Active');
+      const myResumes = DB.Resumes.filter(r => r.seeker_id === seeker.seeker_id);
+      const myAlerts = DB.Job_Alerts.filter(al => al.seeker_id === seeker.seeker_id);
+      const myInterviews = DB.Interviews.filter(iv => myApps.some(a => a.application_id === iv.application_id));
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Profile Column -->
+          <div class="lg:col-span-4 space-y-5 stagger-in">
+            <div class="spotlight-card rounded-2xl p-6">
+              <div class="flex items-start justify-between">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-extrabold text-xl flex items-center justify-center">
+                  ${user.first_name[0]}${user.last_name[0]}
+                </div>
+                <button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-lg bg-[#141820] hover:bg-white/10 border border-white/10 text-xs text-slate-200 font-medium transition">
+                  <i class="fa-regular fa-pen-to-square mr-1 text-emerald-400"></i> Edit
+                </button>
+              </div>
+
+              <h2 class="font-display text-xl font-extrabold text-white mt-4">${user.first_name} ${user.last_name}</h2>
+              <p class="text-sm text-emerald-400 font-medium">${seeker.professional_headline}</p>
+              <p class="text-xs text-slate-400 mt-1">${seeker.current_location} • ${seeker.experience_years} Yrs Exp • ${seeker.highest_qualification}</p>
+              <p class="text-xs text-slate-400 mt-3 leading-relaxed">${seeker.professional_summary}</p>
+
+              <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-white/[0.07]">
+                <div class="p-3 rounded-xl bg-[#141820] border border-white/[0.06]">
+                  <span class="text-[10px] font-mono text-slate-500 block">CURRENT CTC</span>
+                  <span class="text-xs font-mono font-bold text-white mt-0.5 block">${formatLPA(seeker.current_salary)}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-[#141820] border border-white/[0.06]">
+                  <span class="text-[10px] font-mono text-slate-500 block">EXPECTED CTC</span>
+                  <span class="text-xs font-mono font-bold text-emerald-400 mt-0.5 block">${formatLPA(seeker.expected_salary)}</span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Availability</span>
+                <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">${seeker.availability_status}</span>
+              </div>
+            </div>
+
+            <!-- Resumes Manager -->
+            <div class="obsidian-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-mono uppercase tracking-wider text-white font-semibold">Resumes (${myResumes.length})</h3>
+                <span class="text-[10px] font-mono text-slate-500">table: Resumes</span>
+              </div>
+              <div class="space-y-2.5">
+                ${myResumes.map(res => `
+                  <div class="p-3 rounded-xl bg-[#141820] border border-white/[0.07] flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-white truncate"><i class="fa-regular fa-file-pdf text-crimson-400 mr-1.5"></i>${res.resume_title}</p>
+                      <p class="text-[10px] font-mono text-slate-500 mt-0.5">${res.file_name} • ${res.file_size_kb} KB • ${res.visibility_status}</p>
+                    </div>
+                    ${res.is_primary ? '<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px] font-mono shrink-0">Primary</span>' : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Activity Column -->
+          <div class="lg:col-span-8 space-y-6">
+            <!-- Animated KPI Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 stagger-in">
+              <div class="spotlight-card rounded-2xl p-4">
+                <p class="text-[11px] font-mono uppercase text-slate-500">Applications</p>
+                <p class="font-display text-2xl font-extrabold text-white mt-1" data-count="${myApps.length}">0</p>
+              </div>
+              <div class="spotlight-card rounded-2xl p-4">
+                <p class="text-[11px] font-mono uppercase text-slate-500">Shortlisted</p>
+                <p class="font-display text-2xl font-extrabold text-emerald-400 mt-1" data-count="${myApps.filter(a => a.application_status === 'Shortlisted').length}">0</p>
+              </div>
+              <div class="spotlight-card rounded-2xl p-4">
+                <p class="text-[11px] font-mono uppercase text-slate-500">Interviews</p>
+                <p class="font-display text-2xl font-extrabold text-amber-400 mt-1" data-count="${myInterviews.length}">0</p>
+              </div>
+              <div class="spotlight-card rounded-2xl p-4">
+                <p class="text-[11px] font-mono uppercase text-slate-500">Saved Jobs</p>
+                <p class="font-display text-2xl font-extrabold text-white mt-1" data-count="${mySaved.length}">0</p>
+              </div>
+            </div>
+
+            <!-- Scheduled Interviews -->
+            <div class="obsidian-panel rounded-2xl p-5">
+              <h3 class="font-display text-sm font-bold text-white mb-3.5 flex items-center gap-2">
+                <i class="fa-regular fa-calendar-check text-emerald-400"></i> Upcoming Interviews (${myInterviews.length})
+              </h3>
+              ${myInterviews.length === 0 ? `<p class="text-xs text-slate-500">No interviews scheduled yet.</p>` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${myInterviews.map(iv => {
+                    const app = DB.Applications.find(a => a.application_id === iv.application_id);
+                    const job = getJob(app.job_id);
+                    const comp = getCompany(job.company_id);
+                    return `
+                      <div class="p-4 rounded-xl bg-[#141820] border border-white/[0.08]">
+                        <div class="flex items-center justify-between text-[10px] font-mono">
+                          <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${iv.interview_round} • ${iv.interview_mode}</span>
+                          <span class="text-slate-400">${iv.interview_duration}m</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-white mt-2.5">${job.job_title}</h4>
+                        <p class="text-xs text-slate-400">${comp.company_name}</p>
+                        <div class="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono">
+                          <span class="text-amber-400">${iv.interview_date}</span>
+                          ${iv.meeting_link ? `<a href="${iv.meeting_link}" target="_blank" class="text-emerald-400 hover:underline">Join <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>` : `<span class="text-slate-300">${iv.interview_location}</span>`}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Applications & Expandable Audit Trail -->
+            <div class="obsidian-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3.5">
+                <h3 class="font-display text-sm font-bold text-white flex items-center gap-2">
+                  <i class="fa-solid fa-timeline text-emerald-400"></i> Application Tracker & History (${myApps.length})
+                </h3>
+                <span class="text-[11px] font-mono text-slate-500">Click row for audit trail</span>
+              </div>
+              <div class="space-y-2.5">
+                ${myApps.map(app => {
+                  const job = getJob(app.job_id);
+                  const comp = getCompany(job.company_id);
+                  const history = DB.Application_Status_History.filter(h => h.application_id === app.application_id);
+                  const expanded = state.expandedHistoryAppId === app.application_id;
+                  return `
+                    <div class="rounded-xl bg-[#141820] border border-white/[0.07] overflow-hidden">
+                      <div onclick="state.expandedHistoryAppId = ${expanded ? 'null' : app.application_id}; renderApp()" class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer hover:bg-white/[0.02]">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <h4 class="text-sm font-bold text-white">${job.job_title}</h4>
+                            <span class="text-[10px] font-mono text-slate-500">#APP-${app.application_id}</span>
+                          </div>
+                          <p class="text-xs text-slate-400 mt-0.5">${comp.company_name} • ${job.job_location} • <span class="font-mono">${app.application_date.split(' ')[0]}</span></p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${statusBadgeClass(app.application_status)}">${app.application_status}</span>
+                          <i class="fa-solid fa-chevron-${expanded ? 'up' : 'down'} text-[11px] text-slate-500"></i>
+                        </div>
+                      </div>
+                      ${expanded ? `
+                        <div class="px-4 pb-4 pt-3 border-t border-white/[0.06] bg-[#07080A]/70">
+                          <p class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 mb-3">Application_Status_History</p>
+                          <div class="relative pl-5 border-l border-emerald-500/30 space-y-3">
+                            ${history.map(h => {
+                              const actor = getUser(h.changed_by);
+                              return `
+                                <div class="relative">
+                                  <span class="absolute -left-[24px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#07080A]"></span>
+                                  <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-white">${h.previous_status ? `${h.previous_status} → ` : ''}<span class="text-emerald-400">${h.new_status}</span></span>
+                                    <span class="text-[10px] font-mono text-slate-500">${h.change_date}</span>
+                                  </div>
+                                  <p class="text-xs text-slate-400 mt-0.5">${h.change_reason}</p>
+                                  <p class="text-[10px] font-mono text-slate-500 mt-0.5">By ${actor?.first_name} ${actor?.last_name} (${h.change_source})</p>
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Saved Jobs & Job Alerts -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="obsidian-panel rounded-2xl p-5">
+                <h3 class="font-display text-sm font-bold text-white mb-3">Saved Jobs (${mySaved.length})</h3>
+                <div class="space-y-2">
+                  ${mySaved.map(sv => {
+                    const job = getJob(sv.job_id);
+                    const comp = getCompany(job.company_id);
+                    return `
+                      <div class="p-3 rounded-xl bg-[#141820] border border-white/[0.07] flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <p onclick="openJobDrawer(${job.job_id})" class="text-xs font-semibold text-white hover:text-emerald-400 cursor-pointer truncate">${job.job_title}</p>
+                          <p class="text-[11px] text-slate-400 truncate">${comp.company_name} • <span class="text-amber-400 font-mono">${sv.priority_level}</span></p>
+                        </div>
+                        <button onclick="toggleSaveJob(${job.job_id})" class="text-slate-500 hover:text-crimson-400 text-xs px-1.5"><i class="fa-solid fa-trash-can"></i></button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="obsidian-panel rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-display text-sm font-bold text-white">Job Alerts (${myAlerts.length})</h3>
+                  <button onclick="createQuickJobAlert()" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500 hover:text-[#07080A] transition">+ New</button>
+                </div>
+                <div class="space-y-2">
+                  ${myAlerts.map(al => `
+                    <div class="p-3 rounded-xl bg-[#141820] border border-white/[0.07] flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-xs font-semibold text-white truncate">${al.alert_name}</p>
+                        <p class="text-[10px] font-mono text-slate-400">${al.preferred_location} • ${formatLPA(al.minimum_salary)} • ${al.alert_frequency}</p>
+                      </div>
+                      <button onclick="toggleJobAlert(${al.alert_id})" class="px-2 py-1 rounded text-[10px] font-mono font-bold ${al.is_active ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/5 text-slate-500'}">${al.is_active ? 'ON' : 'OFF'}</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditProfileModal() {
+      const seeker = getSeeker();
+      openModal(`
+        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <h2 class="font-display text-lg font-bold text-white">Edit Seeker Profile</h2>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="saveSeekerProfile(event)" class="mt-4 space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-mono text-slate-400 mb-1">Professional Headline</label>
+            <input type="text" id="edit-headline" value="${seeker.professional_headline}" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">Current Location</label>
+              <input type="text" id="edit-location" value="${seeker.current_location}" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-slate-400 mb-1">Expected CTC (₹ / yr)</label>
+              <input type="number" id="edit-expected" value="${seeker.expected_salary}" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono text-slate-400 mb-1">Availability Status</label>
+            <select id="edit-avail" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white">
+              <option value="Available" ${seeker.availability_status === 'Available' ? 'selected' : ''}>Available</option>
+              <option value="Currently Employed" ${seeker.availability_status === 'Currently Employed' ? 'selected' : ''}>Currently Employed</option>
+              <option value="Immediate Joiner" ${seeker.availability_status === 'Immediate Joiner' ? 'selected' : ''}>Immediate Joiner</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono text-slate-400 mb-1">Summary</label>
+            <textarea id="edit-summary" rows="3" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white">${seeker.professional_summary}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#141820] text-slate-300 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs">Save Profile</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function saveSeekerProfile(e) {
+      e.preventDefault();
+      const s = getSeeker();
+      s.professional_headline = document.getElementById('edit-headline').value;
+      s.current_location = document.getElementById('edit-location').value;
+      s.expected_salary = Number(document.getElementById('edit-expected').value);
+      s.availability_status = document.getElementById('edit-avail').value;
+      s.professional_summary = document.getElementById('edit-summary').value;
+      closeModal();
+      renderApp();
+      showToast('Profile Updated', 'Saved changes to Job_Seekers table.', 'emerald');
+    }
+
+    function toggleJobAlert(alertId) {
+      const al = DB.Job_Alerts.find(a => a.alert_id === alertId);
+      if (al) {
+        al.is_active = !al.is_active;
+        renderApp();
+        showToast('Alert Updated', `${al.alert_name} is now ${al.is_active ? 'Active' : 'Paused'}.`, 'emerald');
+      }
+    }
+
+    function createQuickJobAlert() {
+      const s = getSeeker();
+      const nextId = Math.max(0, ...DB.Job_Alerts.map(a => a.alert_id)) + 1;
+      DB.Job_Alerts.push({
+        alert_id: nextId,
+        seeker_id: s.seeker_id,
+        category_id: 1,
+        job_type_id: 5,
+        alert_name: `${s.professional_headline} Remote Alert`,
+        preferred_location: s.current_location,
+        minimum_salary: s.expected_salary,
+        maximum_salary: s.expected_salary + 250000,
+        experience_level: '1-3 Years',
+        alert_frequency: 'Daily',
+        is_active: true
+      });
+      renderApp();
+      showToast('Alert Created', `Added #${nextId} to Job_Alerts.`, 'emerald');
+    }
+
+    // =========================================================================
+    // 8. VIEW 4: RECRUITER ATS
+    // =========================================================================
+    function renderRecruiterView() {
+      const user = getUser();
+      const recruiter = getRecruiter();
+      if (!user) {
+        return `
+          <div class="obsidian-panel rounded-2xl p-10 text-center max-w-lg mx-auto my-10 stagger-in">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center mx-auto mb-4 text-lg">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <h2 class="font-display text-xl font-bold text-white">Recruiter ATS Portal</h2>
+            <p class="text-xs text-slate-400 mt-2">Sign in as a Recruiter (or pick Anjali / Rohit via Google) to post jobs and manage candidate pipelines.</p>
+            <div class="mt-6 flex flex-col sm:flex-row justify-center gap-2.5">
+              <button onclick="openAuthModal('signin')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs transition">Sign In</button>
+              <button onclick="openAuthModal('google')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#07080A] font-semibold text-xs transition flex items-center justify-center gap-2">
+                <i class="fa-brands fa-google"></i> Continue with Google
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      if (!recruiter) {
+        return `
+          <div class="obsidian-panel rounded-2xl p-10 text-center max-w-xl mx-auto my-8 stagger-in">
+            <i class="fa-solid fa-layer-group text-3xl text-emerald-400 mb-3"></i>
+            <h2 class="font-display text-xl font-bold text-white">Recruiter ATS Portal</h2>
+            <p class="text-xs text-slate-400 mt-2">Active session is <strong class="text-white">${user.first_name} ${user.last_name}</strong> (Job Seeker). Select a recruiter below to manage jobs and candidates.</p>
+            <div class="mt-5 flex flex-wrap justify-center gap-2">
+              ${DB.Users.filter(u => u.user_role === 'Recruiter').map(u => {
+                const r = DB.Recruiters.find(x => x.user_id === u.user_id);
+                const c = getCompany(r.company_id);
+                return `<button onclick="switchActiveUser(${u.user_id})" class="px-3.5 py-2 rounded-xl bg-[#141820] hover:bg-emerald-500 text-slate-200 hover:text-[#07080A] border border-white/10 text-xs font-semibold transition">${u.first_name} (${c.company_name.split(' ')[0]})</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const company = getCompany(recruiter.company_id);
+      const companyJobs = DB.Jobs.filter(j => j.company_id === company.company_id);
+      const companyApps = DB.Applications.filter(a => companyJobs.some(j => j.job_id === a.job_id));
+
+      return `
+        <div class="space-y-6 stagger-in">
+          <!-- Recruiter Header -->
+          <div class="obsidian-panel rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-[#141820] border border-white/10 flex items-center justify-center text-emerald-400 text-lg">
+                <i class="fa-solid ${company.icon}"></i>
+              </div>
+              <div>
+                <h1 class="font-display text-xl font-extrabold text-white">${company.company_name} — ATS</h1>
+                <p class="text-xs text-slate-400 mt-0.5">${user.first_name} ${user.last_name} • ${recruiter.job_title} (${recruiter.department})</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="openPostJobModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs flex items-center gap-2 transition">
+                <i class="fa-solid fa-plus"></i> Post New Job
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="spotlight-card rounded-2xl p-4">
+              <p class="text-[11px] font-mono uppercase text-slate-500">Active Jobs</p>
+              <p class="font-display text-2xl font-extrabold text-white mt-1" data-count="${companyJobs.length}">0</p>
+            </div>
+            <div class="spotlight-card rounded-2xl p-4">
+              <p class="text-[11px] font-mono uppercase text-slate-500">Total Applicants</p>
+              <p class="font-display text-2xl font-extrabold text-white mt-1" data-count="${companyApps.length}">0</p>
+            </div>
+            <div class="spotlight-card rounded-2xl p-4">
+              <p class="text-[11px] font-mono uppercase text-slate-500">Shortlisted</p>
+              <p class="font-display text-2xl font-extrabold text-emerald-400 mt-1" data-count="${companyApps.filter(a => a.application_status === 'Shortlisted').length}">0</p>
+            </div>
+            <div class="spotlight-card rounded-2xl p-4">
+              <p class="text-[11px] font-mono uppercase text-slate-500">Pending Review</p>
+              <p class="font-display text-2xl font-extrabold text-amber-400 mt-1" data-count="${companyApps.filter(a => a.application_status === 'Pending').length}">0</p>
+            </div>
+          </div>
+
+          <!-- Applicant Pipeline -->
+          <div class="obsidian-panel rounded-2xl p-5 sm:p-6">
+            <h2 class="font-display text-base font-bold text-white mb-4">Candidate Pipeline (${companyApps.length})</h2>
+            ${companyApps.length === 0 ? `<p class="text-xs text-slate-500">No applications received yet.</p>` : `
+              <div class="space-y-3.5">
+                ${companyApps.map(app => {
+                  const job = getJob(app.job_id);
+                  const seeker = DB.Job_Seekers.find(s => s.seeker_id === app.seeker_id);
+                  const seekerUser = getUser(seeker.user_id);
+                  const scheduledIv = DB.Interviews.find(i => i.application_id === app.application_id);
+                  return `
+                    <div class="p-4 rounded-xl bg-[#141820] border border-white/[0.07] space-y-3">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <h4 class="text-sm font-bold text-white">${seekerUser.first_name} ${seekerUser.last_name}</h4>
+                            <span class="text-xs text-slate-400">• ${seeker.professional_headline}</span>
+                          </div>
+                          <p class="text-xs text-slate-400 mt-0.5">Role: <strong class="text-slate-200">${job.job_title}</strong> • Exp: ${seeker.experience_years}y • Expected: <span class="font-mono text-emerald-400">${formatLPA(app.expected_salary)}</span> • Notice: ${app.notice_period_days}d</p>
+                        </div>
+                        <span class="self-start px-2.5 py-0.5 rounded-full text-[11px] font-mono border ${statusBadgeClass(app.application_status)}">${app.application_status}</span>
+                      </div>
+
+                      <p class="text-xs text-slate-400 bg-[#07080A]/70 p-3 rounded-lg border border-white/[0.06] italic">"${app.cover_letter}"</p>
+
+                      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          ${['Under Review', 'Shortlisted', 'Rejected'].map(st => {
+                            const active = app.application_status === st;
+                            const btnStyle = st === 'Rejected'
+                              ? (active ? 'bg-crimson-500 text-white border-crimson-500' : 'bg-[#0E1116] hover:border-crimson-500/50 text-slate-300 border-white/10')
+                              : (active ? 'bg-emerald-500 text-[#07080A] border-emerald-500 font-bold' : 'bg-[#0E1116] hover:border-emerald-500/50 text-slate-300 border-white/10');
+                            return `<button onclick="updateApplicationStage(${app.application_id}, '${st}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${btnStyle}">${st}</button>`;
+                          }).join('')}
+                        </div>
+
+                        ${scheduledIv ? `
+                          <span class="text-[11px] font-mono text-emerald-400"><i class="fa-regular fa-calendar-check mr-1"></i>${scheduledIv.interview_round} • ${scheduledIv.interview_date}</span>
+                        ` : `
+                          <button onclick="openScheduleInterviewModal(${app.application_id})" class="px-3 py-1.5 rounded-lg bg-[#0E1116] hover:bg-emerald-500 text-emerald-400 hover:text-[#07080A] border border-emerald-500/30 text-xs font-semibold transition">
+                            <i class="fa-regular fa-calendar-plus mr-1"></i> Schedule Interview
+                          </button>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openPostJobModal() {
+      const rec = getRecruiter();
+      const comp = getCompany(rec.company_id);
+      openModal(`
+        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <h2 class="font-display text-lg font-bold text-white">Post New Job — ${comp.company_name}</h2>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="postNewJob(event)" class="mt-4 space-y-3">
+          <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Job Title</label><input type="text" id="new-job-title" placeholder="e.g. Senior Backend Engineer" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Category</label><select id="new-job-cat" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white">${DB.Categories.map(c => `<option value="${c.category_id}">${c.category_name}</option>`).join('')}</select></div>
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Job Type</label><select id="new-job-type" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white">${DB.Job_Types.map(jt => `<option value="${jt.type_name}">${jt.type_name}</option>`).join('')}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Min Salary (₹)</label><input type="number" id="new-job-smin" value="500000" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white" /></div>
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Max Salary (₹)</label><input type="number" id="new-job-smax" value="850000" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Location</label><input type="text" id="new-job-loc" value="${comp.headquarters_location}" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" /></div>
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Experience</label><input type="text" id="new-job-exp" value="1-3 Years" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" /></div>
+          </div>
+          <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Required Skills</label><input type="text" id="new-job-skills" value="Python, SQL, REST API" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Description</label><textarea id="new-job-desc" rows="2" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white">Join ${comp.company_name} to build scalable products and collaborate with engineering leadership.</textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#141820] text-slate-300 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs">Publish Job</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function postNewJob(e) {
+      e.preventDefault();
+      const rec = getRecruiter();
+      const nextId = Math.max(0, ...DB.Jobs.map(j => j.job_id)) + 1;
+      const title = document.getElementById('new-job-title').value;
+      DB.Jobs.unshift({
+        job_id: nextId,
+        company_id: rec.company_id,
+        recruiter_id: rec.recruiter_id,
+        category_id: Number(document.getElementById('new-job-cat').value),
+        job_title: title,
+        job_description: document.getElementById('new-job-desc').value,
+        required_skills: document.getElementById('new-job-skills').value,
+        job_type: document.getElementById('new-job-type').value,
+        experience_required: document.getElementById('new-job-exp').value,
+        qualification_required: 'Bachelors Degree',
+        salary_min: Number(document.getElementById('new-job-smin').value),
+        salary_max: Number(document.getElementById('new-job-smax').value),
+        job_location: document.getElementById('new-job-loc').value,
+        vacancies: 2,
+        application_deadline: '2027-03-31',
+        job_status: 'Open',
+        posted_at: nowTimestamp()
+      });
+      closeModal();
+      renderApp();
+      showToast('Job Published', `Inserted "${title}" (#${nextId}) into Jobs table.`, 'emerald');
+    }
+
+    function updateApplicationStage(appId, newStatus) {
+      const app = DB.Applications.find(a => a.application_id === appId);
+      const rec = getRecruiter();
+      const job = getJob(app.job_id);
+      const comp = getCompany(job.company_id);
+      const seeker = DB.Job_Seekers.find(s => s.seeker_id === app.seeker_id);
+      const prev = app.application_status;
+      if (prev === newStatus) return;
+
+      const ts = nowTimestamp();
+      app.application_status = newStatus;
+      app.recruiter_feedback = `Stage updated to ${newStatus} by ${comp.company_name}.`;
+
+      DB.Application_Status_History.push({
+        history_id: Math.max(0, ...DB.Application_Status_History.map(h => h.history_id)) + 1,
+        application_id: appId,
+        changed_by: rec.user_id,
+        previous_status: prev,
+        new_status: newStatus,
+        change_reason: `Recruiter moved application from ${prev} to ${newStatus}.`,
+        change_source: 'Recruiter',
+        remarks: app.recruiter_feedback,
+        notification_sent: true,
+        change_date: ts
+      });
+
+      DB.Notifications.push({
+        notification_id: Math.max(0, ...DB.Notifications.map(n => n.notification_id)) + 1,
+        user_id: seeker.user_id,
+        application_id: appId,
+        notification_title: `Application ${newStatus}`,
+        notification_message: `Your application for ${job.job_title} at ${comp.company_name} is now ${newStatus}.`,
+        notification_type: 'Application',
+        delivery_channel: 'In-App',
+        is_read: false,
+        priority_level: 'High',
+        notification_status: 'Sent',
+        sent_at: ts
+      });
+
+      renderApp();
+      showToast('Stage Updated', `Application #${appId} → ${newStatus}.`, newStatus === 'Rejected' ? 'crimson' : 'emerald');
+    }
+
+    function openScheduleInterviewModal(appId) {
+      const app = DB.Applications.find(a => a.application_id === appId);
+      const job = getJob(app.job_id);
+      const seeker = DB.Job_Seekers.find(s => s.seeker_id === app.seeker_id);
+      const seekerUser = getUser(seeker.user_id);
+
+      openModal(`
+        <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Schedule Interview</h2>
+            <p class="text-xs text-slate-400">${seekerUser.first_name} ${seekerUser.last_name} • ${job.job_title}</p>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="submitScheduleInterview(event, ${appId})" class="mt-4 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Round</label><input type="text" id="iv-round" value="Technical Round" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white" /></div>
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Mode</label><select id="iv-mode" class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs text-white"><option value="Online">Online</option><option value="Offline">Offline</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Date & Time</label><input type="text" id="iv-date" value="2026-12-21 11:00:00" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white" /></div>
+            <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Duration (mins)</label><input type="number" id="iv-dur" value="45" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white" /></div>
+          </div>
+          <div><label class="block text-[11px] font-mono text-slate-400 mb-1">Meeting Link / Office Location</label><input type="text" id="iv-loc" value="https://meet.example.com/interview-new" required class="w-full rounded-xl bg-[#141820] border border-white/10 px-3 py-2 text-xs font-mono text-white" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#141820] text-slate-300 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#07080A] font-bold text-xs">Confirm Interview</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function submitScheduleInterview(e, appId) {
+      e.preventDefault();
+      const app = DB.Applications.find(a => a.application_id === appId);
+      const rec = getRecruiter();
+      const job = getJob(app.job_id);
+      const seeker = DB.Job_Seekers.find(s => s.seeker_id === app.seeker_id);
+      const mode = document.getElementById('iv-mode').value;
+      const loc = document.getElementById('iv-loc').value;
+      const round = document.getElementById('iv-round').value;
+      const dateStr = document.getElementById('iv-date').value;
+
+      app.interview_required = true;
+      if (app.application_status === 'Pending') app.application_status = 'Shortlisted';
+
+      const nextIv = Math.max(0, ...DB.Interviews.map(i => i.interview_id)) + 1;
+      DB.Interviews.push({
+        interview_id: nextIv,
+        application_id: appId,
+        recruiter_id: rec.recruiter_id,
+        interview_round: round,
+        interview_type: round.includes('HR') ? 'HR' : 'Technical',
+        interview_mode: mode,
+        interview_date: dateStr,
+        interview_duration: Number(document.getElementById('iv-dur').value),
+        interview_location: mode === 'Offline' ? loc : null,
+        meeting_link: mode === 'Online' ? loc : null,
+        interview_status: 'Scheduled',
+        interviewer_feedback: null,
+        interview_result: 'Pending'
+      });
+
+      DB.Notifications.push({
+        notification_id: Math.max(0, ...DB.Notifications.map(n => n.notification_id)) + 1,
+        user_id: seeker.user_id,
+        application_id: appId,
+        notification_title: 'Interview Scheduled',
+        notification_message: `${round} scheduled on ${dateStr} for ${job.job_title}.`,
+        notification_type: 'Interview',
+        delivery_channel: 'In-App',
+        is_read: false,
+        priority_level: 'High',
+        notification_status: 'Sent',
+        sent_at: nowTimestamp()
+      });
+
+      closeModal();
+      renderApp();
+      showToast('Interview Scheduled', `Inserted #${nextIv} into Interviews table.`, 'emerald');
+    }
+
+    // =========================================================================
+    // 9. VIEW 5: DB EXPLORER (16 LIVE RELATIONAL TABLES)
+    // =========================================================================
+    function renderSchemaExplorerView() {
+      const tableNames = Object.keys(DB);
+      const rawRows = DB[state.selectedSchemaTable] || [];
+      const columns = rawRows.length > 0 ? Object.keys(rawRows[0]).filter(c => c !== 'icon' && c !== 'banner') : [];
+      const q = state.schemaSearch.toLowerCase();
+      const filteredRows = q
+        ? rawRows.filter(row => columns.some(col => String(row[col] ?? '').toLowerCase().includes(q)))
+        : rawRows;
+
+      const totalRows = tableNames.reduce((acc, t) => acc + DB[t].length, 0);
+
+      return `
+        <div class="space-y-6 stagger-in">
+          <div class="obsidian-panel rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Live Relational Inspector</span>
+              <h1 class="font-display text-2xl font-extrabold text-white mt-1">job_portal_system</h1>
+              <p class="text-xs text-slate-400 mt-1">All 16 MySQL tables synchronized in real time with every UI action.</p>
+            </div>
+            <div class="flex items-center gap-3 font-mono">
+              <div class="px-4 py-2 rounded-xl bg-[#141820] border border-white/[0.08] text-center">
+                <span class="block text-lg font-bold text-white">16</span>
+                <span class="text-[10px] text-slate-500">TABLES</span>
+              </div>
+              <div class="px-4 py-2 rounded-xl bg-[#141820] border border-white/[0.08] text-center">
+                <span class="block text-lg font-bold text-emerald-400">${totalRows}</span>
+                <span class="text-[10px] text-slate-500">ROWS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 16 Table Selector -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+            ${tableNames.map(tbl => {
+              const active = state.selectedSchemaTable === tbl;
+              return `
+                <button onclick="state.selectedSchemaTable = '${tbl}'; state.schemaSearch = ''; renderApp()" class="p-3 rounded-xl border text-left transition ${active ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-[#0E1116] border-white/[0.07] text-slate-400 hover:border-white/20 hover:text-white'}">
+                  <div class="flex items-center justify-between">
+                    <i class="fa-solid fa-table text-[10px] ${active ? 'text-emerald-400' : 'text-slate-600'}"></i>
+                    <span class="text-xs font-mono font-bold ${active ? 'text-emerald-400' : 'text-slate-300'}">${DB[tbl].length}</span>
+                  </div>
+                  <p class="text-[11px] font-mono truncate mt-1.5" title="${tbl}">${tbl}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Table Data Grid -->
+          <div class="obsidian-panel rounded-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#141820] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+              <div class="font-mono text-xs">
+                <span class="text-emerald-400">SELECT * FROM</span>
+                <span class="text-white font-bold ml-1">${state.selectedSchemaTable};</span>
+                <span class="text-slate-500 ml-2">(${filteredRows.length} rows)</span>
+              </div>
+              <div class="flex items-center gap-2 bg-[#07080A] border border-white/10 rounded-lg px-3 py-1.5">
+                <i class="fa-solid fa-magnifying-glass text-[10px] text-slate-500"></i>
+                <input type="text" value="${state.schemaSearch}" oninput="state.schemaSearch = this.value; renderApp()" placeholder="Filter rows..." class="bg-transparent text-xs font-mono text-white placeholder-slate-600 focus:outline-none w-40" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-white/[0.07] bg-[#07080A]/60">
+                    ${columns.map(col => `<th class="px-4 py-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 whitespace-nowrap">${col}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.05] text-xs font-mono">
+                  ${filteredRows.map(row => `
+                    <tr class="hover:bg-white/[0.02] transition">
+                      ${columns.map(col => {
+                        let val = row[col];
+                        if (val === null || val === undefined) val = '<span class="text-slate-600">NULL</span>';
+                        else if (typeof val === 'boolean') val = val ? '<span class="text-emerald-400">TRUE</span>' : '<span class="text-crimson-400">FALSE</span>';
+                        else if (String(val).length > 48) val = `<span title="${String(val).replace(/"/g, '&quot;')}">${String(val).slice(0, 48)}...</span>`;
+                        return `<td class="px-4 py-2.5 text-slate-300 whitespace-nowrap">${val}</td>`;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. MASTER RENDER CONTROLLER
+    // =========================================================================
+    function renderApp() {
+      renderHeaderState();
+      const container = document.getElementById('view-container');
+      switch (state.currentView) {
+        case 'jobs': container.innerHTML = renderJobsView(); break;
+        case 'companies': container.innerHTML = renderCompaniesView(); break;
+        case 'seeker': container.innerHTML = renderSeekerDashboardView(); animateCounters(); break;
+        case 'recruiter': container.innerHTML = renderRecruiterView(); animateCounters(); break;
+        case 'schema': container.innerHTML = renderSchemaExplorerView(); break;
+        default: container.innerHTML = renderJobsView();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
