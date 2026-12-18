@@ -757,11 +757,11 @@
     }
 
     // =========================================================================
-    // 3B. DUMMY AUTH MODAL (SIGN IN, CREATE ACCOUNT, CONTINUE WITH GOOGLE)
+    // 3B. AUTH MODAL (SIGN IN, CREATE ACCOUNT, REAL GOOGLE OAUTH 2.0)
     // =========================================================================
     function openAuthModal(mode = 'signin') {
       if (mode === 'google') {
-        renderGooglePickerModal();
+        window.location.href = '/api/auth/google/login';
         return;
       }
 
@@ -774,7 +774,7 @@
             </div>
             <div>
               <h2 class="font-display text-base font-extrabold text-white">${isSignUp ? 'Create CareerOrbit Account' : 'Welcome back to CareerOrbit'}</h2>
-              <p class="text-[11px] text-slate-400">${isSignUp ? 'Inserts directly into live Users table' : 'Dummy auth — any email & password works'}</p>
+              <p class="text-[11px] text-slate-400">${isSignUp ? 'Inserts directly into live Users table' : 'Sign in with email or real Google OAuth 2.0'}</p>
             </div>
           </div>
           <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
@@ -867,88 +867,6 @@
       document.getElementById('auth-email').value = email;
       document.getElementById('auth-password').value = 'demo1234';
       document.getElementById('auth-role').value = role;
-    }
-
-    function renderGooglePickerModal() {
-      const demoAccounts = [1, 2, 6, 7].map(id => DB.Users.find(u => u.user_id === id)).filter(Boolean);
-      openModal(`
-        <div id="google-picker-view">
-          <div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
-            <div class="flex items-center gap-2.5">
-              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-              <div>
-                <h2 class="font-display text-base font-bold text-white">Choose an account</h2>
-                <p class="text-[11px] text-slate-400">to continue to <span class="text-emerald-400 font-semibold">CareerOrbit</span></p>
-              </div>
-            </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#141820] text-slate-400 hover:text-white flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-
-          <div class="mt-4 divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-[#141820]/60 overflow-hidden">
-            ${demoAccounts.map(u => `
-              <button onclick="selectGoogleDemoAccount(${u.user_id})" class="w-full px-4 py-3 text-left hover:bg-white/[0.05] flex items-center justify-between gap-3 transition">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-display font-bold text-xs flex items-center justify-center shrink-0">
-                    ${u.first_name[0]}${u.last_name[0]}
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-xs font-semibold text-white truncate">${u.first_name} ${u.last_name}</p>
-                    <p class="text-[11px] text-slate-400 truncate">${u.email}</p>
-                  </div>
-                </div>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full shrink-0 ${u.user_role === 'Job_Seeker' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25' : 'bg-amber-500/10 text-amber-400 border border-amber-500/25'}">${u.user_role === 'Job_Seeker' ? 'Job Seeker' : 'Recruiter'}</span>
-              </button>
-            `).join('')}
-            <button onclick="selectGoogleDemoAccount(null)" class="w-full px-4 py-3 text-left hover:bg-white/[0.05] flex items-center gap-3 transition text-slate-300">
-              <div class="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 text-xs">
-                <i class="fa-regular fa-user"></i>
-              </div>
-              <div>
-                <p class="text-xs font-semibold text-white">Use another Google account</p>
-                <p class="text-[11px] text-slate-500">Sign in as a guest Google user</p>
-              </div>
-            </button>
-          </div>
-
-          <div class="mt-4 flex items-center justify-between">
-            <button onclick="openAuthModal('signin')" class="text-xs text-slate-400 hover:text-white transition"><i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Email Sign In</button>
-            <span class="text-[10px] font-mono text-slate-500">Simulated OAuth 2.0</span>
-          </div>
-        </div>
-      `, 'max-w-md');
-    }
-
-    function selectGoogleDemoAccount(userId) {
-      const box = document.getElementById('google-picker-view');
-      if (box) {
-        box.innerHTML = `
-          <div class="py-10 text-center space-y-3">
-            <div class="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto text-lg">
-              <i class="fa-solid fa-circle-notch fa-spin" id="google-spin-icon"></i>
-            </div>
-            <p class="text-sm font-semibold text-white" id="google-status-text">Verifying Google account...</p>
-            <p class="text-xs text-slate-500 font-mono">OAuth token handshake</p>
-          </div>
-        `;
-      }
-
-      setTimeout(() => {
-        let targetUser = userId ? DB.Users.find(u => u.user_id === userId) : null;
-        if (!targetUser) {
-          targetUser = registerLiveUser('Google', 'Guest', `guest.${Date.now().toString().slice(-3)}@gmail.com`, 'Job_Seeker');
-        }
-        const icon = document.getElementById('google-spin-icon');
-        const txt = document.getElementById('google-status-text');
-        if (icon) icon.className = 'fa-solid fa-check';
-        if (txt) txt.textContent = `Signed in as ${targetUser.first_name} ${targetUser.last_name}`;
-
-        setTimeout(() => {
-          state.activeUserId = targetUser.user_id;
-          closeModal();
-          renderApp();
-          showToast('Google Sign-In Successful', `Welcome, ${targetUser.first_name} ${targetUser.last_name} (${targetUser.user_role}).`, 'emerald');
-        }, 420);
-      }, 550);
     }
 
     function handleDummySignIn(e) {
@@ -2647,6 +2565,36 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       renderApp();
+
+      // Handle Google OAuth 2.0 callback redirect params
+      const params = new URLSearchParams(window.location.search);
+      const oauthError = params.get('oauth_error');
+      const googleUserId = params.get('google_user_id');
+      const googleEmail = params.get('google_email');
+
+      if (oauthError) {
+        showToast('Google Sign-In Failed', oauthError, 'crimson');
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } else if (googleUserId || googleEmail) {
+        let user = googleUserId ? DB.Users.find(u => u.user_id === Number(googleUserId)) : null;
+        if (!user && googleEmail) {
+          user = DB.Users.find(u => u.email.toLowerCase() === googleEmail.toLowerCase());
+        }
+        if (!user && googleEmail) {
+          user = registerLiveUser(
+            params.get('google_first') || 'Google',
+            params.get('google_last') || 'User',
+            googleEmail,
+            'Job_Seeker'
+          );
+        }
+        if (user) {
+          state.activeUserId = user.user_id;
+          renderApp();
+          showToast('Google Sign-In Successful', `Welcome, ${user.first_name} ${user.last_name}!`, 'emerald');
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     });
   </script>
 </body>

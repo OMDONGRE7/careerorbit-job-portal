@@ -3,6 +3,7 @@ CareerOrbit — Complete Django + PyMySQL Backend
 -----------------------------------------------
 - Serves your existing `index.html` frontend at `/`
 - Exposes all REST API endpoints for your 16-table `job_portal_system` MySQL database
+- Includes Google OAuth 2.0 login & callback routes
 - Runs locally in VS Code:  python app.py runserver 8000
 - Deploys directly to Vercel as a Django WSGI application (`app`)
 """
@@ -15,6 +16,8 @@ import random
 import ssl
 import sys
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import django
@@ -23,7 +26,7 @@ from dotenv import load_dotenv
 import pymysql
 from pymysql.cursors import DictCursor
 
-# Load local .env file (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSL)
+# Load local .env file (DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSL, GOOGLE_*)
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -44,104 +47,109 @@ if not settings.configured:
     django.setup()
 
 from django.core.wsgi import get_wsgi_application  # noqa: E402
-from django.http import HttpResponse, JsonResponse  # noqa: E402
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse  # noqa: E402
 from django.urls import path  # noqa: E402
 from django.views.decorators.csrf import csrf_exempt  # noqa: E402
 
 
 # =============================================================================
-# 2. MYSQL CONNECTION & JSON SERIALIZATION HELPERS
+# 2. DATABASE & JSON HELPERS
 # =============================================================================
 def get_db_connection():
-    """Create a fresh PyMySQL connection using .env or Vercel Environment Variables."""
+    """Create a PyMySQL connection using environment variables."""
+    host = os.getenv("DB_HOST", "localhost")
+    port = int(os.getenv("DB_PORT", "3306"))
+    user = os.getenv("DB_USER", "root")
+    password = os.getenv("DB_PASSWORD", "root")
+    database = os.getenv("DB_NAME", "job_portal_system")
     use_ssl = os.getenv("DB_SSL", "false").lower() == "true"
-    conn_kwargs = {
-        "host": os.getenv("DB_HOST", "localhost"),
-        "port": int(os.getenv("DB_PORT", "3306")),
-        "user": os.getenv("DB_USER", "root"),
-        "password": os.getenv("DB_PASSWORD", "root"),
-        "database": os.getenv("DB_NAME", "job_portal_system"),
+
+    kwargs = {
+        "host": host,
+        "port": port,
+        "user": user,
+        "password": password,
+        "database": database,
         "cursorclass": DictCursor,
         "autocommit": False,
         "connect_timeout": 8,
     }
     if use_ssl:
-        ssl_ctx = ssl.create_default_context()
-        ssl_ctx.check_hostname = False
-        ssl_ctx.verify_mode = ssl.CERT_NONE
-        conn_kwargs["ssl"] = ssl_ctx
-    return pymysql.connect(**conn_kwargs)
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        kwargs["ssl"] = ctx
+
+    return pymysql.connect(**kwargs)
 
 
-def serialize_value(val):
-    """Convert MySQL Python types (datetime, date, Decimal) into clean JSON values."""
-    if isinstance(val, datetime.datetime):
-        return val.strftime("%Y-%m-%d %H:%M:%S")
-    if isinstance(val, datetime.date):
-        return val.strftime("%Y-%m-%d")
-    if isinstance(val, decimal.Decimal):
-        return float(val)
-    return val
-
-
-def normalize_rows(rows, bool_fields=None):
-    """Normalize MySQL TINYINT(1) booleans and date/decimal types for the frontend."""
-    bool_fields = set(bool_fields or [])
-    result = []
-    for row in rows:
-        clean = {}
-        for k, v in row.items():
-            if k in bool_fields and v is not None:
-                clean[k] = bool(v)
-            else:
-                clean[k] = serialize_value(v)
-        result.append(clean)
-    return result
-
-
-def parse_json_body(request):
-    """Safely parse JSON request bodies."""
-    try:
-        return json.loads(request.body.decode("utf-8") or "{}")
-    except json.JSONDecodeError:
-        return {}
+def json_default(value):
+    """Serialize MySQL date, datetime, and Decimal values for JSON responses."""
+    if isinstance(value, (datetime.datetime, datetime.date)):
+        return value.isoformat()
+    if isinstance(value, decimal.Decimal):
+        return float(value)
+    return str(value)
 
 
 def api_json(data, status=200):
-    """Return a Django JsonResponse with CORS headers enabled."""
-    response = JsonResponse(data, status=status, safe=False)
-    response["Access-Control-Allow-Origin"] = "*"
-    response["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-    response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-    return response
+    """Return a JSON response with CORS headers."""
+    resp = HttpResponse(
+        json.dumps(data, default=json_default),
+        content_type="application/json",
+        status=status,
+    )
+    resp["Access-Control-Allow-Origin"] = "*"
+    resp["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+    resp["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    return resp
+
+
+def parse_json_body(request):
+    """Safely parse a JSON request body."""
+    try:
+        return json.loads(request.body.decode("utf-8") or "{}")
+    except Exception:
+        return {}
+
+
+def normalize_rows(rows, bool_fields=None):
+    """Convert TINYINT(1) fields to Python booleans for cleaner frontend consumption."""
+    bool_fields = bool_fields or []
+    normalized = []
+    for row in rows:
+        item = dict(row)
+        for field in bool_fields:
+            if field in item and item[field] is not None:
+                item[field] = bool(item[field])
+        normalized.append(item)
+    return normalized
 
 
 # =============================================================================
-# 3. FRONTEND ENTRYPOINT (SERVES index.html)
+# 3. FRONTEND SERVING
 # =============================================================================
 def serve_frontend(request):
-    """Serve the CareerOrbit index.html single-page frontend."""
+    """Serve `index.html` at the root route `/`."""
     index_path = BASE_DIR / "index.html"
     if not index_path.exists():
         return HttpResponse(
-            "<h1>index.html not found</h1><p>Make sure index.html is in the same folder as app.py.</p>",
+            "<h1>CareerOrbit</h1><p>index.html not found in project root.</p>",
             status=404,
         )
     return HttpResponse(index_path.read_text(encoding="utf-8"), content_type="text/html; charset=utf-8")
 
 
 # =============================================================================
-# 4. API VIEWS — HEALTH & BOOTSTRAP (ALL 16 MYSQL TABLES)
+# 4. API VIEWS — HEALTH & BOOTSTRAP (ALL 16 TABLES)
 # =============================================================================
-@csrf_exempt
 def api_health(request):
-    if request.method == "OPTIONS":
-        return api_json({})
+    """Check MySQL connectivity and return framework/database status."""
     conn = None
     try:
         conn = get_db_connection()
         with conn.cursor() as cur:
-            cur.execute("SELECT 1 AS ok")
+            cur.execute("SELECT 1")
         return api_json({
             "status": "ok",
             "framework": "Django",
@@ -154,37 +162,38 @@ def api_health(request):
             conn.close()
 
 
-@csrf_exempt
 def api_bootstrap(request):
-    if request.method == "OPTIONS":
-        return api_json({})
+    """Load all 16 MySQL tables in a single response for the frontend state."""
     conn = None
     try:
         conn = get_db_connection()
-        queries = [
-            ("Users", "SELECT user_id, first_name, last_name, email, phone_number, user_role, account_status, email_verified, created_at FROM Users", ["email_verified"]),
-            ("Job_Seekers", "SELECT * FROM Job_Seekers", []),
-            ("Companies", "SELECT * FROM Companies", []),
-            ("Recruiters", "SELECT * FROM Recruiters", []),
-            ("Categories", "SELECT * FROM Categories ORDER BY display_order ASC", []),
-            ("Skills", "SELECT * FROM Skills", ["is_verified"]),
-            ("Job_Types", "SELECT * FROM Job_Types", ["is_remote_allowed", "paid_status"]),
-            ("Jobs", "SELECT * FROM Jobs ORDER BY job_id DESC", []),
-            ("Applications", "SELECT * FROM Applications", ["interview_required"]),
-            ("Resumes", "SELECT * FROM Resumes", ["is_primary"]),
-            ("Saved_Jobs", "SELECT * FROM Saved_Jobs", ["notification_enabled"]),
-            ("Interviews", "SELECT * FROM Interviews", []),
-            ("Notifications", "SELECT * FROM Notifications ORDER BY notification_id DESC", ["is_read"]),
-            ("Job_Alerts", "SELECT * FROM Job_Alerts", ["is_active"]),
-            ("Application_Status_History", "SELECT * FROM Application_Status_History", ["notification_sent"]),
-            ("Company_Reviews", "SELECT * FROM Company_Reviews", ["is_anonymous"]),
-        ]
-        payload = {}
         with conn.cursor() as cur:
-            for table_name, sql, bool_cols in queries:
+            def fetch(sql, bool_fields=None):
                 cur.execute(sql)
-                payload[table_name] = normalize_rows(cur.fetchall(), bool_cols)
-        return api_json(payload)
+                return normalize_rows(cur.fetchall(), bool_fields)
+
+            data = {
+                "Users": fetch(
+                    "SELECT user_id, first_name, last_name, email, phone_number, user_role, account_status, email_verified, created_at FROM Users",
+                    ["email_verified"],
+                ),
+                "Job_Seekers": fetch("SELECT * FROM Job_Seekers"),
+                "Companies": fetch("SELECT * FROM Companies"),
+                "Recruiters": fetch("SELECT * FROM Recruiters"),
+                "Categories": fetch("SELECT * FROM Categories ORDER BY display_order ASC"),
+                "Skills": fetch("SELECT * FROM Skills", ["is_verified"]),
+                "Job_Types": fetch("SELECT * FROM Job_Types", ["is_remote_allowed", "paid_status"]),
+                "Jobs": fetch("SELECT * FROM Jobs ORDER BY job_id DESC"),
+                "Applications": fetch("SELECT * FROM Applications", ["interview_required"]),
+                "Resumes": fetch("SELECT * FROM Resumes", ["is_primary"]),
+                "Saved_Jobs": fetch("SELECT * FROM Saved_Jobs", ["notification_enabled"]),
+                "Interviews": fetch("SELECT * FROM Interviews"),
+                "Notifications": fetch("SELECT * FROM Notifications ORDER BY notification_id DESC", ["is_read"]),
+                "Job_Alerts": fetch("SELECT * FROM Job_Alerts", ["is_active"]),
+                "Application_Status_History": fetch("SELECT * FROM Application_Status_History", ["notification_sent"]),
+                "Company_Reviews": fetch("SELECT * FROM Company_Reviews", ["is_anonymous"]),
+            }
+        return api_json(data)
     except Exception as exc:
         return api_json({"error": str(exc)}, status=500)
     finally:
@@ -193,8 +202,150 @@ def api_bootstrap(request):
 
 
 # =============================================================================
-# 5. API VIEWS — AUTH / USER REGISTRATION
+# 5. API VIEWS — AUTH / USER REGISTRATION & GOOGLE OAUTH 2.0
 # =============================================================================
+@csrf_exempt
+def api_google_login(request):
+    """Redirect the user to Google's OAuth 2.0 consent screen."""
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    redirect_uri = os.getenv("GOOGLE_REDIRECT_URI", "").strip()
+    if not client_id or not redirect_uri:
+        return HttpResponseRedirect("/?oauth_error=Missing+GOOGLE_CLIENT_ID+or+GOOGLE_REDIRECT_URI")
+
+    params = {
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "access_type": "online",
+        "prompt": "select_account",
+    }
+    google_auth_url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(params)
+    return HttpResponseRedirect(google_auth_url)
+
+
+@csrf_exempt
+def api_google_callback(request):
+    """Exchange Google's auth code for user profile info, upsert into MySQL, and redirect to `/`."""
+    error = request.GET.get("error")
+    if error:
+        return HttpResponseRedirect(f"/?oauth_error={urllib.parse.quote(error)}")
+
+    code = request.GET.get("code")
+    if not code:
+        return HttpResponseRedirect("/?oauth_error=Missing+authorization+code")
+
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    redirect_uri = os.getenv("GOOGLE_REDIRECT_URI", "").strip()
+
+    try:
+        # 1. Exchange authorization code for an access token
+        token_data = urllib.parse.urlencode({
+            "code": code,
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        }).encode("utf-8")
+        token_req = urllib.request.Request(
+            "https://oauth2.googleapis.com/token",
+            data=token_data,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        with urllib.request.urlopen(token_req, timeout=10) as resp:
+            tokens = json.loads(resp.read().decode("utf-8"))
+
+        access_token = tokens.get("access_token")
+        if not access_token:
+            return HttpResponseRedirect("/?oauth_error=Token+exchange+failed")
+
+        # 2. Fetch Google user profile (email, given_name, family_name)
+        userinfo_req = urllib.request.Request(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        with urllib.request.urlopen(userinfo_req, timeout=10) as resp:
+            profile = json.loads(resp.read().decode("utf-8"))
+
+        email = (profile.get("email") or "").strip().lower()
+        first_name = (profile.get("given_name") or "Google").strip()
+        last_name = (profile.get("family_name") or "User").strip()
+        if not email:
+            return HttpResponseRedirect("/?oauth_error=Google+did+not+return+an+email")
+
+        # 3. Upsert into MySQL `Users` (+ `Job_Seekers` and `Resumes` if new)
+        user_id = None
+        conn = None
+        try:
+            conn = get_db_connection()
+            with conn.cursor() as cur:
+                cur.execute("SELECT user_id FROM Users WHERE email = %s", (email,))
+                existing = cur.fetchone()
+                if existing:
+                    user_id = existing["user_id"]
+                else:
+                    phone = "98" + str(random.randint(10000000, 99999999))
+                    cur.execute(
+                        """INSERT INTO Users
+                           (first_name, last_name, email, password_hash, phone_number, user_role, account_status, email_verified)
+                           VALUES (%s, %s, %s, %s, %s, 'Job_Seeker', 'Active', TRUE)""",
+                        (first_name, last_name, email, f"google_oauth_{int(time.time())}", phone),
+                    )
+                    user_id = cur.lastrowid
+                    cur.execute(
+                        """INSERT INTO Job_Seekers
+                           (user_id, date_of_birth, gender, current_location, professional_headline,
+                            professional_summary, experience_years, highest_qualification,
+                            current_salary, expected_salary, availability_status)
+                           VALUES (%s, '2001-06-15', 'Not Specified', 'Mumbai', 'Software Professional',
+                                   'Signed in via Google OAuth 2.0.', 2, 'Bachelors',
+                                   350000, 550000, 'Available')""",
+                        (user_id,),
+                    )
+                    seeker_id = cur.lastrowid
+                    cur.execute(
+                        """INSERT INTO Resumes
+                           (seeker_id, resume_title, file_name, file_url, file_type, file_size_kb,
+                            professional_summary, experience_years, education_details, is_primary, visibility_status)
+                           VALUES (%s, %s, %s, %s, 'PDF', 240, 'Primary resume created on Google signup.',
+                                   2, 'Bachelors Degree', TRUE, 'Visible')""",
+                        (
+                            seeker_id,
+                            f"{first_name} {last_name} Resume",
+                            f"{first_name.lower()}_resume.pdf",
+                            f"https://example.com/resumes/{first_name.lower()}.pdf",
+                        ),
+                    )
+                conn.commit()
+        except Exception:
+            if conn:
+                conn.rollback()
+            # If deployed without cloud MySQL, still return the Google profile to the frontend
+            q = urllib.parse.urlencode({
+                "google_email": email,
+                "google_first": first_name,
+                "google_last": last_name,
+                "db_fallback": "1",
+            })
+            return HttpResponseRedirect(f"/?{q}")
+        finally:
+            if conn:
+                conn.close()
+
+        # 4. Redirect back to frontend with signed-in user info
+        q = urllib.parse.urlencode({
+            "google_user_id": user_id,
+            "google_email": email,
+            "google_first": first_name,
+            "google_last": last_name,
+        })
+        return HttpResponseRedirect(f"/?{q}")
+    except Exception as exc:
+        return HttpResponseRedirect(f"/?oauth_error={urllib.parse.quote(str(exc))}")
+
+
 @csrf_exempt
 def api_users_register(request):
     if request.method == "OPTIONS":
@@ -782,6 +933,8 @@ urlpatterns = [
     path("", serve_frontend),
     path("api/health", api_health),
     path("api/bootstrap", api_bootstrap),
+    path("api/auth/google/login", api_google_login),
+    path("api/auth/google/callback", api_google_callback),
     path("api/users/register", api_users_register),
     path("api/jobs", api_jobs),
     path("api/applications", api_applications),
